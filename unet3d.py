@@ -270,13 +270,13 @@ class UNet3d(nn.Module):
         self.aux_seg_2 = self.aux_dec1(latent_A2, blocks2)
         self.aux_seg_3 = self.aux_dec1(latent_A3, blocks3)
         self.aux_seg_4 = self.aux_dec1(latent_A4, blocks4)
-        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,3)
-        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,2)
-        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,1)
+        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,-1)
+        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,-2)
+        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,-3)
     def forward(self, x):
-        A_1 = torch.rot90(x, 1, dims=(2, 3))
-        A_2 = torch.rot90(x, 2, dims=(2, 3))
-        A_3 = torch.rot90(x, 3, dims=(2, 3))
+        A_1 = rotate_single_with_label(x, 1)
+        A_2 = rotate_single_with_label(x, 2)
+        A_3 = rotate_single_with_label(x, 3)
         blocks1, latent_A1 = self.enc(A_1)
         blocks2, latent_A2 = self.enc(A_2)
         blocks3, latent_A3 = self.enc(A_3)
@@ -285,9 +285,9 @@ class UNet3d(nn.Module):
         self.aux_seg_2 = self.aux_dec2(latent_A2, blocks2).softmax(1)
         self.aux_seg_3 = self.aux_dec3(latent_A3, blocks3).softmax(1)
         self.aux_seg_4 = self.aux_dec4(latent_A4, blocks4).softmax(1)
-        self.aux_seg_1 = torch.rot90(self.aux_seg_1, 3, dims=(2, 3))
-        self.aux_seg_2 = torch.rot90(self.aux_seg_2, 2, dims=(2, 3))
-        self.aux_seg_3 = torch.rot90(self.aux_seg_3, 1, dims=(2, 3))
+        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1, -1)
+        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2, -2)
+        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3, -3)
         return (self.aux_seg_1+self.aux_seg_2+self.aux_seg_3+self.aux_seg_4)/4.0
     
     def forward_source(self, x):

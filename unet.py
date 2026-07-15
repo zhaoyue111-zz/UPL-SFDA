@@ -276,9 +276,9 @@ class UNet(nn.Module):
         self.aux_seg_2 = self.aux_dec2(latent_A2, blocks2).softmax(1)
         self.aux_seg_3 = self.aux_dec3(latent_A3, blocks3).softmax(1)
         self.aux_seg_4 = self.aux_dec4(latent_A4, blocks4).softmax(1)
-        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,3)
-        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,2)
-        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,1)
+        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,-1)
+        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,-2)
+        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,-3)
         return (self.aux_seg_1+self.aux_seg_2+self.aux_seg_3+self.aux_seg_4)/4.0
 
     def forwar_no_rotate(self, x):
@@ -315,9 +315,9 @@ class UNet(nn.Module):
         self.aux_seg_2 = self.aux_dec1(latent_A2, blocks2)
         self.aux_seg_3 = self.aux_dec1(latent_A3, blocks3)
         self.aux_seg_4 = self.aux_dec1(latent_A4, blocks4)
-        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,3)
-        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,2)
-        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,1)
+        self.aux_seg_1 = rotate_single_with_label(self.aux_seg_1,-1)
+        self.aux_seg_2 = rotate_single_with_label(self.aux_seg_2,-2)
+        self.aux_seg_3 = rotate_single_with_label(self.aux_seg_3,-3)
         return (self.aux_seg_1+self.aux_seg_2+self.aux_seg_3+self.aux_seg_4)/4.0
  
     
