@@ -1286,7 +1286,7 @@ def test_voxtell(config, predictor, cases, result_dir, embeddings=None):
     reader_writer = _load_voxtell_io()
 
     result_dir = Path(result_dir)
-    pred_dir = result_dir / "adapted_voxtell_pred"
+    pred_dir = result_dir / "adapted_voxtell_pred_postprocess"
     pred_dir.mkdir(parents=True, exist_ok=True)
     metrics_path = result_dir / "metrics.csv"
 
