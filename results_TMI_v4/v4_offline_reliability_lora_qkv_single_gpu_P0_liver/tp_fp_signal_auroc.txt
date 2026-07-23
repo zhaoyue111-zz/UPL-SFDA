@@ -1,0 +1,28 @@
+TP/FP signal AUROC on UPL-predicted foreground voxels
+Positive class: TP = predicted foreground and GT foreground
+Negative class: FP = predicted foreground and GT background
+auc_tp_higher assumes larger signal means more TP-like; separability_auc=max(AUC, 1-AUC).
+
+Global AUROC
+signal	auc_tp_higher	separability_auc	tp_voxels	fp_voxels	mean_tp_score	mean_fp_score
+upl_mean_probability	0.747890	0.747890	5818693	2460278	0.799766	0.611511
+upl_prediction_variance	0.297201	0.702799	5818693	2460278	0.054202	0.098298
+
+Per-case AUROC
+case	signal	auc_tp_higher	separability_auc	tp_voxels	fp_voxels	mean_tp_score	mean_fp_score
+CYST_PA62.nii.gz	upl_mean_probability	0.686882	0.686882	659335	471216	0.755001	0.614914
+CYST_PA62.nii.gz	upl_prediction_variance	0.296758	0.703242	659335	471216	0.059100	0.105224
+HEM_PA29.nii.gz	upl_mean_probability	0.724242	0.724242	1063244	503458	0.752431	0.581882
+HEM_PA29.nii.gz	upl_prediction_variance	0.306804	0.693196	1063244	503458	0.066056	0.111373
+HEP_PA28.nii.gz	upl_mean_probability	0.646410	0.646410	594397	324265	0.663812	0.580022
+HEP_PA28.nii.gz	upl_prediction_variance	0.533937	0.533937	594397	324265	0.124489	0.119165
+HEM_PA107.nii.gz	upl_mean_probability	0.822485	0.822485	713922	230474	0.854017	0.610473
+HEM_PA107.nii.gz	upl_prediction_variance	0.179627	0.820373	713922	230474	0.029432	0.092803
+HEM_PA81.nii.gz	upl_mean_probability	0.798391	0.798391	1163808	304953	0.818746	0.580030
+HEM_PA81.nii.gz	upl_prediction_variance	0.231012	0.768988	1163808	304953	0.044317	0.106688
+HEM_PA89.nii.gz	upl_mean_probability	0.739456	0.739456	550696	243657	0.874138	0.712218
+HEM_PA89.nii.gz	upl_prediction_variance	0.299342	0.700658	550696	243657	0.027680	0.058506
+HEM_PA101.nii.gz	upl_mean_probability	0.771183	0.771183	832038	305620	0.847166	0.635982
+HEM_PA101.nii.gz	upl_prediction_variance	0.322647	0.677353	832038	305620	0.042862	0.072262
+HCC_10020116_20180118.nii.gz	upl_mean_probability	0.820231	0.820231	241253	76635	0.880355	0.629059
+HCC_10020116_20180118.nii.gz	upl_prediction_variance	0.230336	0.769664	241253	76635	0.036048	0.095027

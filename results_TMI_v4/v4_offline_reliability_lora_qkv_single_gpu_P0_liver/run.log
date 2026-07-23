@@ -1,0 +1,83 @@
+Log file: results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/run.log
+Loaded split from /mnt/afs2/zy/UPL-SFDA/worst_zeroshot_split_p0/worst_zeroshot_split.json: train=30, test=8, total_available=38
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|#####     | 1/2 [00:01<00:01,  1.69s/it]
+Loading checkpoint shards: 100%|##########| 2/2 [00:02<00:00,  1.28s/it]
+Loading checkpoint shards: 100%|##########| 2/2 [00:02<00:00,  1.34s/it]
+Applied LoRA to 26 nn.Linear modules and 12 nn.MultiheadAttention modules, target=prompt_decoder, attention=qkv
+VoxTell base device: cuda:0; decoder devices: ['cuda:0', 'cuda:0', 'cuda:0', 'cuda:0']
+/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py:2332: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(checkpoint_path, map_location="cpu")
+Traceback (most recent call last):
+File "/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py", line 2456, in <module>
+main()
+File "/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py", line 2442, in main
+run_voxtell_upl_sfda(
+File "/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py", line 2380, in run_voxtell_upl_sfda
+_load_adapted_checkpoint(predictor, checkpoint_path)
+File "/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py", line 2334, in _load_adapted_checkpoint
+predictor.network.load_state_dict(state_dict, strict=True)
+File "/usr/local/lib/miniconda3/envs/cloud-ai-lab/lib/python3.10/site-packages/torch/nn/modules/module.py", line 2584, in load_state_dict
+raise RuntimeError(
+RuntimeError
+:
+Error(s) in loading state_dict for UPLVoxTellModel:
+	Missing key(s) in state_dict: "base_model.project_bottleneck_embed.0.lora_A", "base_model.project_bottleneck_embed.0.lora_B", "base_model.project_bottleneck_embed.0.base.weight", "base_model.project_bottleneck_embed.0.base.bias", "base_model.project_bottleneck_embed.2.lora_A", "base_model.project_bottleneck_embed.2.lora_B", "base_model.project_bottleneck_embed.2.base.weight", "base_model.project_bottleneck_embed.2.base.bias", "base_model.project_text_embed.0.lora_A", "base_model.project_text_embed.0.lora_B", "base_model.project_text_embed.0.base.weight", "base_model.project_text_embed.0.base.bias", "base_model.project_text_embed.2.lora_A", "base_model.project_text_embed.2.lora_B", "base_model.project_text_embed.2.base.weight", "base_model.project_text_embed.2.base.bias", "base_model.project_to_decoder_channels.0.0.lora_A", "base_model.project_to_decoder_channels.0.0.lora_B", "base_model.project_to_decoder_channels.0.0.base.weight", "base_model.project_to_decoder_channels.0.0.base.bias", "base_model.project_to_decoder_channels.0.2.lora_A", "base_model.project_to_decoder_channels.0.2.lora_B", "base_model.project_to_decoder_channels.0.2.base.weight", "base_model.project_to_decoder_channels.0.2.base.bias", "base_model.project_to_decoder_channels.1.0.lora_A", "base_model.project_to_decoder_channels.1.0.lora_B", "base_model.project_to_decoder_channels.1.0.base.weight", "base_model.project_to_decoder_channels.1.0.base.bias", "base_model.project_to_decoder_channels.1.2.lora_A", "base_model.project_to_decoder_channels.1.2.lora_B", "base_model.project_to_decoder_channels.1.2.base.weight", "base_model.project_to_decoder_channels.1.2.base.bias", "base_model.project_to_decoder_channels.2.0.lora_A", "base_model.project_to_decoder_channels.2.0.lora_B", "base_model.project_to_decoder_channels.2.0.base.weight", "base_model.project_to_decoder_channels.2.0.base.bias", "base_model.project_to_decoder_channels.2.2.lora_A", "base_model.project_to_decoder_channels.2.2.lora_B", "base_model.project_to_decoder_channels.2.2.base.weight", "base_model.project_to_decoder_channels.2.2.base.bias", "base_model.project_to_decoder_channels.3.0.lora_A", "base_model.project_to_decoder_channels.3.0.lora_B", "base_model.project_to_decoder_channels.3.0.base.weight", "base_model.project_to_decoder_channels.3.0.base.bias", "base_model.project_to_decoder_channels.3.2.lora_A", "base_model.project_to_decoder_channels.3.2.lora_B", "base_model.project_to_decoder_channels.3.2.base.weight", "base_model.project_to_decoder_channels.3.2.base.bias", "base_model.project_to_decoder_channels.4.0.lora_A", "base_model.project_to_decoder_channels.4.0.lora_B", "base_model.project_to_decoder_channels.4.0.base.weight", "base_model.project_to_decoder_channels.4.0.base.bias", "base_model.project_to_decoder_channels.4.2.lora_A", "base_model.project_to_decoder_channels.4.2.lora_B", "base_model.project_to_decoder_channels.4.2.base.weight", "base_model.project_to_decoder_channels.4.2.base.bias", "base_model.transformer_decoder.layers.0.linear1.lora_A", "base_model.transformer_decoder.layers.0.linear1.lora_B", "base_model.transformer_decoder.layers.0.linear1.base.weight", "base_model.transformer_decoder.layers.0.linear1.base.bias", "base_model.transformer_decoder.layers.0.linear2.lora_A", "base_model.transformer_decoder.layers.0.linear2.lora_B", "base_model.transformer_decoder.layers.0.linear2.base.weight", "base_model.transformer_decoder.layers.0.linear2.base.bias", "base_model.transformer_decoder.layers.1.linear1.lora_A", "base_model.transformer_decoder.layers.1.linear1.lora_B", "base_model.transformer_decoder.layers.1.linear1.base.weight", "base_model.transformer_decoder.layers.1.linear1.base.bias", "base_model.transformer_decoder.layers.1.linear2.lora_A", "base_model.transformer_decoder.layers.1.linear2.lora_B", "base_model.transformer_decoder.layers.1.linear2.base.weight", "base_model.transformer_decoder.layers.1.linear2.base.bias", "base_model.transformer_decoder.layers.2.linear1.lora_A", "base_model.transformer_decoder.layers.2.linear1.lora_B", "base_model.transformer_decoder.layers.2.linear1.base.weight", "base_model.transformer_decoder.layers.2.linear1.base.bias", "base_model.transformer_decoder.layers.2.linear2.lora_A", "base_model.transformer_decoder.layers.2.linear2.lora_B", "base_model.transformer_decoder.layers.2.linear2.base.weight", "base_model.transformer_decoder.layers.2.linear2.base.bias", "base_model.transformer_decoder.layers.3.linear1.lora_A", "base_model.transformer_decoder.layers.3.linear1.lora_B", "base_model.transformer_decoder.layers.3.linear1.base.weight", "base_model.transformer_decoder.layers.3.linear1.base.bias", "base_model.transformer_decoder.layers.3.linear2.lora_A", "base_model.transformer_decoder.layers.3.linear2.lora_B", "base_model.transformer_decoder.layers.3.linear2.base.weight", "base_model.transformer_decoder.layers.3.linear2.base.bias", "base_model.transformer_decoder.layers.4.linear1.lora_A", "base_model.transformer_decoder.layers.4.linear1.lora_B", "base_model.transformer_decoder.layers.4.linear1.base.weight", "base_model.transformer_decoder.layers.4.linear1.base.bias", "base_model.transformer_decoder.layers.4.linear2.lora_A", "base_model.transformer_decoder.layers.4.linear2.lora_B", "base_model.transformer_decoder.layers.4.linear2.base.weight", "base_model.transformer_decoder.layers.4.linear2.base.bias", "base_model.transformer_decoder.layers.5.linear1.lora_A", "base_model.transformer_decoder.layers.5.linear1.lora_B", "base_model.transformer_decoder.layers.5.linear1.base.weight", "base_model.transformer_decoder.layers.5.linear1.base.bias", "base_model.transformer_decoder.layers.5.linear2.lora_A", "base_model.transformer_decoder.layers.5.linear2.lora_B", "base_model.transformer_decoder.layers.5.linear2.base.weight", "base_model.transformer_decoder.layers.5.linear2.base.bias". 
+	Unexpected key(s) in state_dict: "base_model.project_bottleneck_embed.0.weight", "base_model.project_bottleneck_embed.0.bias", "base_model.project_bottleneck_embed.2.weight", "base_model.project_bottleneck_embed.2.bias", "base_model.project_text_embed.0.weight", "base_model.project_text_embed.0.bias", "base_model.project_text_embed.2.weight", "base_model.project_text_embed.2.bias", "base_model.project_to_decoder_channels.0.0.weight", "base_model.project_to_decoder_channels.0.0.bias", "base_model.project_to_decoder_channels.0.2.weight", "base_model.project_to_decoder_channels.0.2.bias", "base_model.project_to_decoder_channels.1.0.weight", "base_model.project_to_decoder_channels.1.0.bias", "base_model.project_to_decoder_channels.1.2.weight", "base_model.project_to_decoder_channels.1.2.bias", "base_model.project_to_decoder_channels.2.0.weight", "base_model.project_to_decoder_channels.2.0.bias", "base_model.project_to_decoder_channels.2.2.weight", "base_model.project_to_decoder_channels.2.2.bias", "base_model.project_to_decoder_channels.3.0.weight", "base_model.project_to_decoder_channels.3.0.bias", "base_model.project_to_decoder_channels.3.2.weight", "base_model.project_to_decoder_channels.3.2.bias", "base_model.project_to_decoder_channels.4.0.weight", "base_model.project_to_decoder_channels.4.0.bias", "base_model.project_to_decoder_channels.4.2.weight", "base_model.project_to_decoder_channels.4.2.bias", "base_model.transformer_decoder.layers.0.linear1.weight", "base_model.transformer_decoder.layers.0.linear1.bias", "base_model.transformer_decoder.layers.0.linear2.weight", "base_model.transformer_decoder.layers.0.linear2.bias", "base_model.transformer_decoder.layers.1.linear1.weight", "base_model.transformer_decoder.layers.1.linear1.bias", "base_model.transformer_decoder.layers.1.linear2.weight", "base_model.transformer_decoder.layers.1.linear2.bias", "base_model.transformer_decoder.layers.2.linear1.weight", "base_model.transformer_decoder.layers.2.linear1.bias", "base_model.transformer_decoder.layers.2.linear2.weight", "base_model.transformer_decoder.layers.2.linear2.bias", "base_model.transformer_decoder.layers.3.linear1.weight", "base_model.transformer_decoder.layers.3.linear1.bias", "base_model.transformer_decoder.layers.3.linear2.weight", "base_model.transformer_decoder.layers.3.linear2.bias", "base_model.transformer_decoder.layers.4.linear1.weight", "base_model.transformer_decoder.layers.4.linear1.bias", "base_model.transformer_decoder.layers.4.linear2.weight", "base_model.transformer_decoder.layers.4.linear2.bias", "base_model.transformer_decoder.layers.5.linear1.weight", "base_model.transformer_decoder.layers.5.linear1.bias", "base_model.transformer_decoder.layers.5.linear2.weight", "base_model.transformer_decoder.layers.5.linear2.bias".
+Log file: results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/run.log
+Loaded split from /mnt/afs2/zy/UPL-SFDA/worst_zeroshot_split_p0/worst_zeroshot_split.json: train=30, test=8, total_available=38
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError
+:
+'MessageFactory' object has no attribute 'GetPrototype'
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|#####     | 1/2 [00:01<00:01,  1.38s/it]
+Loading checkpoint shards: 100%|##########| 2/2 [00:02<00:00,  1.06s/it]
+Loading checkpoint shards: 100%|##########| 2/2 [00:02<00:00,  1.10s/it]
+Applied LoRA to 0 nn.Linear modules and 12 nn.MultiheadAttention modules, target=attention, attention=qkv
+VoxTell base device: cuda:0; decoder devices: ['cuda:0', 'cuda:0', 'cuda:0', 'cuda:0']
+/mnt/afs2/zy/UPL-SFDA/run_3d_upl_v4.py:2332: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(checkpoint_path, map_location="cpu")
+Loaded adapted VoxTell checkpoint from /mnt/afs2/zy/UPL-SFDA/save_model_feta3d_v1/tensity_transform_qkv_P0_liver/checkpoint_best.pth
+Running offline reliability on checkpoint: /mnt/afs2/zy/UPL-SFDA/save_model_feta3d_v1/tensity_transform_qkv_P0_liver/checkpoint_best.pth
+[test 1/8] CYST_PA62.nii.gz
+[test 2/8] HEM_PA29.nii.gz
+[test 3/8] HEP_PA28.nii.gz
+[test 4/8] HEM_PA107.nii.gz
+[test 5/8] HEM_PA81.nii.gz
+[test 6/8] HEM_PA89.nii.gz
+[test 7/8] HEM_PA101.nii.gz
+[test 8/8] HCC_10020116_20180118.nii.gz
+Adapted VoxTell mean Dice=0.734628, mean IoU=0.587245, n=8
+Saved predictions to results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/adapted_voxtell_pred
+Saved metrics to results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/metrics.csv
+Saved v4 report: results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/v4_reliability_lambda_summary.csv
+Saved v4 report: results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/v4_reliability_per_case.csv
+Saved v4 report: results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/v4_shell_stats.csv
+Saved TP/FP signal AUROC report to results_TMI_v4/v4_offline_reliability_lora_qkv_single_gpu_P0_liver/tp_fp_signal_auroc.txt

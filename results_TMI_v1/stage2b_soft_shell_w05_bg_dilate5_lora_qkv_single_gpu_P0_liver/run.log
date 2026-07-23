@@ -1,0 +1,1211 @@
+Log file: results_TMI/stage2b_soft_shell_w05_bg_dilate5_lora_qkv_single_gpu_P0_liver/run.log
+Loaded split from /data/zy/ProtoContra_VoxTell_SFDA/worst_zeroshot_split_p0/worst_zeroshot_split.json: train=30, test=8, total_available=38
+urllib3.exceptions
+.
+SSLError
+:
+[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/requests/adapters.py", line 645, in send
+resp = conn.urlopen(
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/urllib3/connectionpool.py", line 842, in urlopen
+retries = retries.increment(
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/urllib3/util/retry.py", line 543, in increment
+raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+urllib3.exceptions
+.
+MaxRetryError
+:
+HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /api/models/Qwen/Qwen3-Embedding-4B (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+File "/data/zy/UPL-SFDA/run_3d_upl_CUDA.py", line 2214, in <module>
+main()
+File "/data/zy/UPL-SFDA/run_3d_upl_CUDA.py", line 2201, in main
+run_voxtell_upl_sfda(
+File "/data/zy/UPL-SFDA/run_3d_upl_CUDA.py", line 2132, in run_voxtell_upl_sfda
+predictor = _make_predictor(config)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/data/zy/UPL-SFDA/run_3d_upl_CUDA.py", line 629, in _make_predictor
+predictor = VoxTellPredictor(model_dir=str(voxtell_model_dir), device=device)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/data/zy/VoxTell_from_disk/voxtell/inference/predictor.py", line 69, in __init__
+self.tokenizer = AutoTokenizer.from_pretrained(text_encoding_model, padding_side='left', local_files_only=True)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 1156, in from_pretrained
+return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2113, in from_pretrained
+return cls._from_pretrained(
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2395, in _from_pretrained
+tokenizer = cls._patch_mistral_regex(
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2442, in _patch_mistral_regex
+_is_local or (not _is_local and is_base_mistral(pretrained_model_name_or_path))
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2432, in is_base_mistral
+model = model_info(model_id)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+return fn(*args, **kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/huggingface_hub/hf_api.py", line 2660, in model_info
+r = get_session().get(path, headers=headers, timeout=timeout, params=params)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/requests/sessions.py", line 605, in get
+return self.request("GET", url, **kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/requests/sessions.py", line 592, in request
+resp = self.send(prep, **send_kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/requests/sessions.py", line 706, in send
+r = adapter.send(request, **kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 96, in send
+return super().send(request, *args, **kwargs)
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+^
+File "/home/SENSETIME/yangtingting/miniconda3/envs/voxtell/lib/python3.12/site-packages/requests/adapters.py", line 676, in send
+raise SSLError(e, request=request)
+requests.exceptions
+.
+SSLError
+:
+(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /api/models/Qwen/Qwen3-Embedding-4B (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))"), '(Request ID: c90ab683-ffc0-4b80-a2ad-8000532dcaa0)')
+Log file: results_TMI/stage2b_soft_shell_w05_bg_dilate5_lora_qkv_single_gpu_P0_liver/run.log
+Loaded split from /data/zy/ProtoContra_VoxTell_SFDA/worst_zeroshot_split_p0/worst_zeroshot_split.json: train=30, test=8, total_available=38
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|#####     | 1/2 [00:01<00:01,  1.19s/it]
+Loading checkpoint shards: 100%|##########| 2/2 [00:01<00:00,  1.25it/s]
+Loading checkpoint shards: 100%|##########| 2/2 [00:01<00:00,  1.16it/s]
+Applied LoRA to 26 nn.Linear modules and 12 nn.MultiheadAttention modules, target=prompt_decoder, attention=qkv
+VoxTell base device: cuda:0; decoder devices: ['cuda:0', 'cuda:0', 'cuda:0', 'cuda:0']
+Preparing 30 GT foreground-guided crop masks
+[sampling 1/30] HEM_PA99.nii.gz
+[sampling 2/30] HCC_10140276_20170721.nii.gz
+[sampling 3/30] HEM_PA97.nii.gz
+[sampling 4/30] CYST_PA69.nii.gz
+[sampling 5/30] HCC_10076307_20130925.nii.gz
+[sampling 6/30] CYST_PA20.nii.gz
+[sampling 7/30] CYST_PA56.nii.gz
+[sampling 8/30] HCC_10136895_20170421.nii.gz
+[sampling 9/30] MET_PA13.nii.gz
+[sampling 10/30] HCC_10074592_20130816.nii.gz
+[sampling 11/30] CYST_PA19.nii.gz
+[sampling 12/30] HEM_PA13.nii.gz
+[sampling 13/30] HCC_10142924_20170911.nii.gz
+[sampling 14/30] MET_PA25.nii.gz
+[sampling 15/30] HCC_10147777_20171222.nii.gz
+[sampling 16/30] HCC_PA0.nii.gz
+[sampling 17/30] CYST_PA37.nii.gz
+[sampling 18/30] ICC_PA18.nii.gz
+[sampling 19/30] HCC_10081574_20140213.nii.gz
+[sampling 20/30] MET_PA19.nii.gz
+[sampling 21/30] HEM_PA24.nii.gz
+[sampling 22/30] CYST_PA74.nii.gz
+[sampling 23/30] HEM_PA34.nii.gz
+[sampling 24/30] FNH_PA32.nii.gz
+[sampling 25/30] FNH_PA10.nii.gz
+[sampling 26/30] CYST_PA54.nii.gz
+[sampling 27/30] CYST_PA53.nii.gz
+[sampling 28/30] CYST_PA38.nii.gz
+[sampling 29/30] HEM_PA66.nii.gz
+[sampling 30/30] HEM_PA56.nii.gz
+Trainable mode: lora; trainable parameters: 2136832/749582388
+Entropy: mode=global weight=0.05 confidence_threshold=0.8 uncertainty_threshold=0.25
+Pseudo regions: mode=stage2b_soft_shell core_vote=0.5 envelope_vote=0.25 bg_vote=1.0 envelope_threshold=0.5 boundary_consistency_weight=0.05 boundary_soft_weight=0.05 boundary_soft_w_min=0.5 restrict_bg_outside_envelope=True bg_envelope_dilation=5
+Loaded baseline metrics from results_TMI/tensity_transform_qkv_P0_liver/validation/iter_000001/metrics_per_case.csv; n=8
+Adapt VoxTell epoch 1/1
+Boundary soft teacher weight: 0.050000
+loss=1.486911 dice=1.464507 entropy=0.161720 consistency=0.286356 confident_fg=708138 confident_all=23816984 boundary_shell=6736716 reliable_bg=23108846 prob_mean=0.0606 prob_max=1.0000 trained_tiles=15 skipped_tiles=20
+loss=0.846019 dice=0.831431 entropy=0.042088 consistency=0.249682 confident_fg=671596 confident_all=9836947 boundary_shell=2294009 reliable_bg=9165351 prob_mean=0.0686 prob_max=1.0000 trained_tiles=6 skipped_tiles=2
+loss=0.784433 dice=0.767720 entropy=0.024374 consistency=0.309879 confident_fg=158176 confident_all=17880889 boundary_shell=2552663 reliable_bg=17722713 prob_mean=0.0149 prob_max=1.0000 trained_tiles=10 skipped_tiles=18
+loss=1.668763 dice=1.648594 entropy=0.113146 consistency=0.290230 confident_fg=556432 confident_all=8149439 boundary_shell=4121849 reliable_bg=7593007 prob_mean=0.0765 prob_max=1.0000 trained_tiles=6 skipped_tiles=2
+loss=1.228839 dice=1.210755 entropy=0.153713 consistency=0.207972 confident_fg=3774355 confident_all=39747350 boundary_shell=11351070 reliable_bg=35972995 prob_mean=0.1056 prob_max=1.0000 trained_tiles=25 skipped_tiles=24
+loss=0.632658 dice=0.603298 entropy=0.133800 consistency=0.453386 confident_fg=249832 confident_all=14025521 boundary_shell=224934 reliable_bg=13775689 prob_mean=0.0563 prob_max=1.0000 trained_tiles=7 skipped_tiles=42
+loss=0.604196 dice=0.580438 entropy=0.082298 consistency=0.392858 confident_fg=267771 confident_all=21730974 boundary_shell=587465 reliable_bg=21463203 prob_mean=0.0321 prob_max=0.9999 trained_tiles=11 skipped_tiles=17
+loss=0.742279 dice=0.719462 entropy=0.129251 consistency=0.327092 confident_fg=196890 confident_all=11861098 boundary_shell=358695 reliable_bg=11664208 prob_mean=0.0471 prob_max=0.9999 trained_tiles=6 skipped_tiles=43
+loss=2.232352 dice=2.210671 entropy=0.124226 consistency=0.309396 confident_fg=352893 confident_all=15919905 boundary_shell=8829452 reliable_bg=15567012 prob_mean=0.0422 prob_max=1.0000 trained_tiles=12 skipped_tiles=37
+loss=2.742577 dice=2.723213 entropy=0.191469 consistency=0.195817 confident_fg=533840 confident_all=12004808 boundary_shell=14715168 reliable_bg=11470968 prob_mean=0.0618 prob_max=1.0000 trained_tiles=13 skipped_tiles=29
+loss=1.132534 dice=1.115229 entropy=0.133937 consistency=0.212166 confident_fg=4118239 confident_all=32992644 boundary_shell=9870296 reliable_bg=28874405 prob_mean=0.1197 prob_max=1.0000 trained_tiles=21 skipped_tiles=28
+loss=1.602491 dice=1.573694 entropy=0.245085 consistency=0.330856 confident_fg=432571 confident_all=17976851 boundary_shell=4409223 reliable_bg=17544280 prob_mean=0.0790 prob_max=1.0000 trained_tiles=11 skipped_tiles=17
+loss=1.401779 dice=1.384743 entropy=0.038700 consistency=0.302034 confident_fg=529049 confident_all=19732887 boundary_shell=6784035 reliable_bg=19203838 prob_mean=0.0285 prob_max=1.0000 trained_tiles=13 skipped_tiles=36
+loss=1.016469 dice=0.994542 entropy=0.090254 consistency=0.348278 confident_fg=254298 confident_all=15845270 boundary_shell=2532236 reliable_bg=15590972 prob_mean=0.0337 prob_max=1.0000 trained_tiles=9 skipped_tiles=40
+loss=2.405286 dice=2.379211 entropy=0.183397 consistency=0.338105 confident_fg=206134 confident_all=13978166 boundary_shell=10709072 reliable_bg=13772032 prob_mean=0.0575 prob_max=1.0000 trained_tiles=12 skipped_tiles=23
+loss=2.682850 dice=2.660921 entropy=0.202761 consistency=0.235837 confident_fg=746563 confident_all=12170014 boundary_shell=16706590 reliable_bg=11423451 prob_mean=0.0769 prob_max=1.0000 trained_tiles=14 skipped_tiles=35
+loss=1.879465 dice=1.859680 entropy=0.245735 consistency=0.149965 confident_fg=6406495 confident_all=28648974 boundary_shell=18522861 reliable_bg=22242479 prob_mean=0.1764 prob_max=0.9999 trained_tiles=23 skipped_tiles=26
+loss=0.600897 dice=0.580420 entropy=0.072829 consistency=0.336699 confident_fg=475733 confident_all=29472839 boundary_shell=1027355 reliable_bg=28997106 prob_mean=0.0317 prob_max=1.0000 trained_tiles=15 skipped_tiles=20
+loss=0.437819 dice=0.418375 entropy=0.095952 consistency=0.292931 confident_fg=664268 confident_all=13735354 boundary_shell=333684 reliable_bg=13071086 prob_mean=0.0633 prob_max=1.0000 trained_tiles=7 skipped_tiles=1
+loss=1.191293 dice=1.177908 entropy=0.033201 consistency=0.234488 confident_fg=359880 confident_all=13600859 boundary_shell=4746086 reliable_bg=13240979 prob_mean=0.0266 prob_max=1.0000 trained_tiles=9 skipped_tiles=15
+loss=1.073015 dice=1.048465 entropy=0.213692 consistency=0.277301 confident_fg=854504 confident_all=9515032 boundary_shell=2464441 reliable_bg=8660528 prob_mean=0.1240 prob_max=1.0000 trained_tiles=6 skipped_tiles=2
+loss=1.488361 dice=1.470663 entropy=0.046237 consistency=0.307711 confident_fg=422757 confident_all=13895692 boundary_shell=6573431 reliable_bg=13472935 prob_mean=0.0324 prob_max=1.0000 trained_tiles=10 skipped_tiles=39
+loss=1.837291 dice=1.811596 entropy=0.295601 consistency=0.218298 confident_fg=681423 confident_all=7785303 boundary_shell=4326411 reliable_bg=7103880 prob_mean=0.1248 prob_max=0.9997 trained_tiles=6 skipped_tiles=2
+loss=2.701137 dice=2.671360 entropy=0.286124 consistency=0.309427 confident_fg=60368 confident_all=2016504 boundary_shell=2102200 reliable_bg=1956136 prob_mean=0.0784 prob_max=0.9999 trained_tiles=2 skipped_tiles=103
+loss=1.082962 dice=1.066315 entropy=0.073014 consistency=0.259933 confident_fg=405138 confident_all=21397155 boundary_shell=4961037 reliable_bg=20992017 prob_mean=0.0344 prob_max=1.0000 trained_tiles=13 skipped_tiles=22
+loss=1.940100 dice=1.916653 entropy=0.187375 consistency=0.281555 confident_fg=466954 confident_all=19813573 boundary_shell=8834140 reliable_bg=19346619 prob_mean=0.0563 prob_max=1.0000 trained_tiles=14 skipped_tiles=136
+loss=1.064309 dice=1.040969 entropy=0.145817 consistency=0.320983 confident_fg=391206 confident_all=16025561 boundary_shell=2286917 reliable_bg=15634355 prob_mean=0.0526 prob_max=1.0000 trained_tiles=9 skipped_tiles=40
+loss=0.526102 dice=0.501010 entropy=0.125016 consistency=0.376829 confident_fg=606536 confident_all=21563841 boundary_shell=579545 reliable_bg=20957305 prob_mean=0.0553 prob_max=1.0000 trained_tiles=11 skipped_tiles=38
+loss=1.587379 dice=1.563522 entropy=0.174379 consistency=0.302750 confident_fg=483469 confident_all=23494202 boundary_shell=7023374 reliable_bg=23010733 prob_mean=0.0593 prob_max=0.9999 trained_tiles=15 skipped_tiles=165
+loss=1.110167 dice=1.099354 entropy=0.028598 consistency=0.187662 confident_fg=1415514 confident_all=11924628 boundary_shell=4173094 reliable_bg=10509114 prob_mean=0.0872 prob_max=1.0000 trained_tiles=8 skipped_tiles=0
+[val iter 1] [1/8] P0/CYST_PA62.nii.gz
+0%|          | 0/50 [00:00<?, ?it/s]
+2%|2         | 1/50 [00:04<04:02,  4.94s/it]
+4%|4         | 2/50 [00:06<02:18,  2.88s/it]
+6%|6         | 3/50 [00:07<01:44,  2.22s/it]
+8%|8         | 4/50 [00:09<01:28,  1.91s/it]
+10%|#         | 5/50 [00:10<01:18,  1.74s/it]
+12%|#2        | 6/50 [00:12<01:12,  1.64s/it]
+14%|#4        | 7/50 [00:13<01:07,  1.58s/it]
+16%|#6        | 8/50 [00:15<01:04,  1.53s/it]
+18%|#8        | 9/50 [00:16<01:01,  1.51s/it]
+20%|##        | 10/50 [00:17<00:59,  1.48s/it]
+22%|##2       | 11/50 [00:19<00:57,  1.47s/it]
+24%|##4       | 12/50 [00:20<00:55,  1.46s/it]
+26%|##6       | 13/50 [00:22<00:53,  1.46s/it]
+28%|##8       | 14/50 [00:23<00:52,  1.45s/it]
+30%|###       | 15/50 [00:25<00:50,  1.45s/it]
+32%|###2      | 16/50 [00:26<00:49,  1.45s/it]
+34%|###4      | 17/50 [00:28<00:47,  1.45s/it]
+36%|###6      | 18/50 [00:29<00:46,  1.45s/it]
+38%|###8      | 19/50 [00:30<00:44,  1.45s/it]
+40%|####      | 20/50 [00:32<00:43,  1.45s/it]
+42%|####2     | 21/50 [00:33<00:41,  1.45s/it]
+44%|####4     | 22/50 [00:35<00:40,  1.45s/it]
+46%|####6     | 23/50 [00:36<00:39,  1.45s/it]
+48%|####8     | 24/50 [00:38<00:37,  1.45s/it]
+50%|#####     | 25/50 [00:39<00:36,  1.45s/it]
+52%|#####2    | 26/50 [00:41<00:34,  1.45s/it]
+54%|#####4    | 27/50 [00:42<00:33,  1.45s/it]
+56%|#####6    | 28/50 [00:43<00:31,  1.45s/it]
+58%|#####8    | 29/50 [00:45<00:30,  1.45s/it]
+60%|######    | 30/50 [00:46<00:28,  1.45s/it]
+62%|######2   | 31/50 [00:48<00:27,  1.45s/it]
+64%|######4   | 32/50 [00:49<00:26,  1.45s/it]
+66%|######6   | 33/50 [00:51<00:24,  1.45s/it]
+68%|######8   | 34/50 [00:52<00:23,  1.45s/it]
+70%|#######   | 35/50 [00:54<00:21,  1.45s/it]
+72%|#######2  | 36/50 [00:55<00:20,  1.45s/it]
+74%|#######4  | 37/50 [00:56<00:18,  1.45s/it]
+76%|#######6  | 38/50 [00:58<00:17,  1.45s/it]
+78%|#######8  | 39/50 [00:59<00:15,  1.45s/it]
+80%|########  | 40/50 [01:01<00:14,  1.45s/it]
+82%|########2 | 41/50 [01:02<00:13,  1.45s/it]
+84%|########4 | 42/50 [01:04<00:11,  1.45s/it]
+86%|########6 | 43/50 [01:05<00:10,  1.45s/it]
+88%|########8 | 44/50 [01:07<00:08,  1.45s/it]
+90%|######### | 45/50 [01:08<00:07,  1.45s/it]
+92%|#########2| 46/50 [01:10<00:05,  1.45s/it]
+94%|#########3| 47/50 [01:11<00:04,  1.45s/it]
+96%|#########6| 48/50 [01:12<00:02,  1.45s/it]
+98%|#########8| 49/50 [01:14<00:01,  1.45s/it]
+100%|##########| 50/50 [01:15<00:00,  1.45s/it]
+100%|##########| 50/50 [01:15<00:00,  1.52s/it]
+[val iter 1] [2/8] P0/HEM_PA29.nii.gz
+0%|          | 0/70 [00:00<?, ?it/s]
+1%|1         | 1/70 [00:01<01:36,  1.39s/it]
+3%|2         | 2/70 [00:02<01:35,  1.41s/it]
+4%|4         | 3/70 [00:04<01:35,  1.42s/it]
+6%|5         | 4/70 [00:05<01:33,  1.42s/it]
+7%|7         | 5/70 [00:07<01:32,  1.43s/it]
+9%|8         | 6/70 [00:08<01:31,  1.43s/it]
+10%|#         | 7/70 [00:09<01:30,  1.43s/it]
+11%|#1        | 8/70 [00:11<01:28,  1.43s/it]
+13%|#2        | 9/70 [00:12<01:27,  1.43s/it]
+14%|#4        | 10/70 [00:14<01:26,  1.43s/it]
+16%|#5        | 11/70 [00:15<01:24,  1.43s/it]
+17%|#7        | 12/70 [00:17<01:23,  1.44s/it]
+19%|#8        | 13/70 [00:18<01:21,  1.44s/it]
+20%|##        | 14/70 [00:20<01:20,  1.44s/it]
+21%|##1       | 15/70 [00:21<01:19,  1.44s/it]
+23%|##2       | 16/70 [00:22<01:17,  1.44s/it]
+24%|##4       | 17/70 [00:24<01:16,  1.44s/it]
+26%|##5       | 18/70 [00:25<01:14,  1.44s/it]
+27%|##7       | 19/70 [00:27<01:13,  1.44s/it]
+29%|##8       | 20/70 [00:28<01:12,  1.44s/it]
+30%|###       | 21/70 [00:30<01:10,  1.44s/it]
+31%|###1      | 22/70 [00:31<01:09,  1.44s/it]
+33%|###2      | 23/70 [00:33<01:07,  1.44s/it]
+34%|###4      | 24/70 [00:34<01:06,  1.44s/it]
+36%|###5      | 25/70 [00:35<01:05,  1.45s/it]
+37%|###7      | 26/70 [00:37<01:03,  1.45s/it]
+39%|###8      | 27/70 [00:38<01:02,  1.45s/it]
+40%|####      | 28/70 [00:40<01:00,  1.45s/it]
+41%|####1     | 29/70 [00:41<00:59,  1.45s/it]
+43%|####2     | 30/70 [00:43<00:57,  1.45s/it]
+44%|####4     | 31/70 [00:44<00:56,  1.45s/it]
+46%|####5     | 32/70 [00:46<00:55,  1.45s/it]
+47%|####7     | 33/70 [00:47<00:53,  1.45s/it]
+49%|####8     | 34/70 [00:48<00:52,  1.45s/it]
+50%|#####     | 35/70 [00:50<00:50,  1.45s/it]
+51%|#####1    | 36/70 [00:51<00:49,  1.45s/it]
+53%|#####2    | 37/70 [00:53<00:47,  1.45s/it]
+54%|#####4    | 38/70 [00:54<00:46,  1.45s/it]
+56%|#####5    | 39/70 [00:56<00:44,  1.45s/it]
+57%|#####7    | 40/70 [00:57<00:43,  1.45s/it]
+59%|#####8    | 41/70 [00:59<00:42,  1.45s/it]
+60%|######    | 42/70 [01:00<00:40,  1.45s/it]
+61%|######1   | 43/70 [01:02<00:39,  1.45s/it]
+63%|######2   | 44/70 [01:03<00:37,  1.45s/it]
+64%|######4   | 45/70 [01:04<00:36,  1.45s/it]
+66%|######5   | 46/70 [01:06<00:34,  1.45s/it]
+67%|######7   | 47/70 [01:07<00:33,  1.45s/it]
+69%|######8   | 48/70 [01:09<00:31,  1.45s/it]
+70%|#######   | 49/70 [01:10<00:30,  1.45s/it]
+71%|#######1  | 50/70 [01:12<00:29,  1.45s/it]
+73%|#######2  | 51/70 [01:13<00:27,  1.45s/it]
+74%|#######4  | 52/70 [01:15<00:26,  1.45s/it]
+76%|#######5  | 53/70 [01:16<00:24,  1.45s/it]
+77%|#######7  | 54/70 [01:17<00:23,  1.45s/it]
+79%|#######8  | 55/70 [01:19<00:21,  1.45s/it]
+80%|########  | 56/70 [01:20<00:20,  1.45s/it]
+81%|########1 | 57/70 [01:22<00:18,  1.45s/it]
+83%|########2 | 58/70 [01:23<00:17,  1.45s/it]
+84%|########4 | 59/70 [01:25<00:15,  1.45s/it]
+86%|########5 | 60/70 [01:26<00:14,  1.45s/it]
+87%|########7 | 61/70 [01:28<00:13,  1.45s/it]
+89%|########8 | 62/70 [01:29<00:11,  1.45s/it]
+90%|######### | 63/70 [01:31<00:10,  1.45s/it]
+91%|#########1| 64/70 [01:32<00:08,  1.45s/it]
+93%|#########2| 65/70 [01:33<00:07,  1.45s/it]
+94%|#########4| 66/70 [01:35<00:05,  1.45s/it]
+96%|#########5| 67/70 [01:36<00:04,  1.45s/it]
+97%|#########7| 68/70 [01:38<00:02,  1.45s/it]
+99%|#########8| 69/70 [01:39<00:01,  1.45s/it]
+100%|##########| 70/70 [01:41<00:00,  1.45s/it]
+100%|##########| 70/70 [01:41<00:00,  1.45s/it]
+[val iter 1] [3/8] P0/HEP_PA28.nii.gz
+0%|          | 0/28 [00:00<?, ?it/s]
+4%|3         | 1/28 [00:01<00:37,  1.40s/it]
+7%|7         | 2/28 [00:02<00:36,  1.42s/it]
+11%|#         | 3/28 [00:04<00:35,  1.43s/it]
+14%|#4        | 4/28 [00:05<00:34,  1.43s/it]
+18%|#7        | 5/28 [00:07<00:33,  1.44s/it]
+21%|##1       | 6/28 [00:08<00:31,  1.44s/it]
+25%|##5       | 7/28 [00:10<00:30,  1.44s/it]
+29%|##8       | 8/28 [00:11<00:28,  1.44s/it]
+32%|###2      | 9/28 [00:12<00:27,  1.44s/it]
+36%|###5      | 10/28 [00:14<00:25,  1.44s/it]
+39%|###9      | 11/28 [00:15<00:24,  1.44s/it]
+43%|####2     | 12/28 [00:17<00:23,  1.44s/it]
+46%|####6     | 13/28 [00:18<00:21,  1.44s/it]
+50%|#####     | 14/28 [00:20<00:20,  1.44s/it]
+54%|#####3    | 15/28 [00:21<00:18,  1.45s/it]
+57%|#####7    | 16/28 [00:23<00:17,  1.45s/it]
+61%|######    | 17/28 [00:24<00:15,  1.45s/it]
+64%|######4   | 18/28 [00:25<00:14,  1.45s/it]
+68%|######7   | 19/28 [00:27<00:13,  1.45s/it]
+71%|#######1  | 20/28 [00:28<00:11,  1.45s/it]
+75%|#######5  | 21/28 [00:30<00:10,  1.45s/it]
+79%|#######8  | 22/28 [00:31<00:08,  1.45s/it]
+82%|########2 | 23/28 [00:33<00:07,  1.45s/it]
+86%|########5 | 24/28 [00:34<00:05,  1.45s/it]
+89%|########9 | 25/28 [00:36<00:04,  1.45s/it]
+93%|#########2| 26/28 [00:37<00:02,  1.45s/it]
+96%|#########6| 27/28 [00:38<00:01,  1.45s/it]
+100%|##########| 28/28 [00:40<00:00,  1.45s/it]
+100%|##########| 28/28 [00:40<00:00,  1.44s/it]
+[val iter 1] [4/8] P0/HEM_PA107.nii.gz
+0%|          | 0/50 [00:00<?, ?it/s]
+2%|2         | 1/50 [00:01<01:09,  1.41s/it]
+4%|4         | 2/50 [00:02<01:08,  1.42s/it]
+6%|6         | 3/50 [00:04<01:07,  1.43s/it]
+8%|8         | 4/50 [00:05<01:06,  1.44s/it]
+10%|#         | 5/50 [00:07<01:04,  1.44s/it]
+12%|#2        | 6/50 [00:08<01:03,  1.44s/it]
+14%|#4        | 7/50 [00:10<01:02,  1.44s/it]
+16%|#6        | 8/50 [00:11<01:00,  1.45s/it]
+18%|#8        | 9/50 [00:12<00:59,  1.45s/it]
+20%|##        | 10/50 [00:14<00:57,  1.45s/it]
+22%|##2       | 11/50 [00:15<00:56,  1.45s/it]
+24%|##4       | 12/50 [00:17<00:55,  1.45s/it]
+26%|##6       | 13/50 [00:18<00:53,  1.45s/it]
+28%|##8       | 14/50 [00:20<00:52,  1.45s/it]
+30%|###       | 15/50 [00:21<00:50,  1.45s/it]
+32%|###2      | 16/50 [00:23<00:49,  1.45s/it]
+34%|###4      | 17/50 [00:24<00:47,  1.45s/it]
+36%|###6      | 18/50 [00:26<00:46,  1.45s/it]
+38%|###8      | 19/50 [00:27<00:45,  1.45s/it]
+40%|####      | 20/50 [00:28<00:43,  1.45s/it]
+42%|####2     | 21/50 [00:30<00:42,  1.45s/it]
+44%|####4     | 22/50 [00:31<00:40,  1.45s/it]
+46%|####6     | 23/50 [00:33<00:39,  1.45s/it]
+48%|####8     | 24/50 [00:34<00:37,  1.45s/it]
+50%|#####     | 25/50 [00:36<00:36,  1.45s/it]
+52%|#####2    | 26/50 [00:37<00:34,  1.45s/it]
+54%|#####4    | 27/50 [00:39<00:33,  1.45s/it]
+56%|#####6    | 28/50 [00:40<00:31,  1.45s/it]
+58%|#####8    | 29/50 [00:42<00:30,  1.45s/it]
+60%|######    | 30/50 [00:43<00:29,  1.45s/it]
+62%|######2   | 31/50 [00:44<00:27,  1.45s/it]
+64%|######4   | 32/50 [00:46<00:26,  1.45s/it]
+66%|######6   | 33/50 [00:47<00:24,  1.45s/it]
+68%|######8   | 34/50 [00:49<00:23,  1.45s/it]
+70%|#######   | 35/50 [00:50<00:21,  1.45s/it]
+72%|#######2  | 36/50 [00:52<00:20,  1.46s/it]
+74%|#######4  | 37/50 [00:53<00:18,  1.46s/it]
+76%|#######6  | 38/50 [00:55<00:17,  1.46s/it]
+78%|#######8  | 39/50 [00:56<00:16,  1.46s/it]
+80%|########  | 40/50 [00:58<00:14,  1.46s/it]
+82%|########2 | 41/50 [00:59<00:13,  1.46s/it]
+84%|########4 | 42/50 [01:00<00:11,  1.46s/it]
+86%|########6 | 43/50 [01:02<00:10,  1.46s/it]
+88%|########8 | 44/50 [01:03<00:08,  1.46s/it]
+90%|######### | 45/50 [01:05<00:07,  1.46s/it]
+92%|#########2| 46/50 [01:06<00:05,  1.46s/it]
+94%|#########3| 47/50 [01:08<00:04,  1.46s/it]
+96%|#########6| 48/50 [01:09<00:02,  1.46s/it]
+98%|#########8| 49/50 [01:11<00:01,  1.46s/it]
+100%|##########| 50/50 [01:12<00:00,  1.46s/it]
+100%|##########| 50/50 [01:12<00:00,  1.45s/it]
+[val iter 1] [5/8] P0/HEM_PA81.nii.gz
+0%|          | 0/60 [00:00<?, ?it/s]
+2%|1         | 1/60 [00:01<01:23,  1.42s/it]
+3%|3         | 2/60 [00:02<01:22,  1.42s/it]
+5%|5         | 3/60 [00:04<01:21,  1.43s/it]
+7%|6         | 4/60 [00:05<01:20,  1.44s/it]
+8%|8         | 5/60 [00:07<01:19,  1.44s/it]
+10%|#         | 6/60 [00:08<01:17,  1.44s/it]
+12%|#1        | 7/60 [00:10<01:16,  1.44s/it]
+13%|#3        | 8/60 [00:11<01:14,  1.44s/it]
+15%|#5        | 9/60 [00:12<01:13,  1.44s/it]
+17%|#6        | 10/60 [00:14<01:12,  1.45s/it]
+18%|#8        | 11/60 [00:15<01:11,  1.45s/it]
+20%|##        | 12/60 [00:17<01:09,  1.45s/it]
+22%|##1       | 13/60 [00:18<01:08,  1.45s/it]
+23%|##3       | 14/60 [00:20<01:06,  1.45s/it]
+25%|##5       | 15/60 [00:21<01:05,  1.45s/it]
+27%|##6       | 16/60 [00:23<01:04,  1.45s/it]
+28%|##8       | 17/60 [00:24<01:02,  1.45s/it]
+30%|###       | 18/60 [00:26<01:01,  1.45s/it]
+32%|###1      | 19/60 [00:27<00:59,  1.46s/it]
+33%|###3      | 20/60 [00:28<00:58,  1.46s/it]
+35%|###5      | 21/60 [00:30<00:56,  1.46s/it]
+37%|###6      | 22/60 [00:31<00:55,  1.45s/it]
+38%|###8      | 23/60 [00:33<00:53,  1.45s/it]
+40%|####      | 24/60 [00:34<00:52,  1.45s/it]
+42%|####1     | 25/60 [00:36<00:50,  1.45s/it]
+43%|####3     | 26/60 [00:37<00:49,  1.45s/it]
+45%|####5     | 27/60 [00:39<00:47,  1.45s/it]
+47%|####6     | 28/60 [00:40<00:46,  1.45s/it]
+48%|####8     | 29/60 [00:42<00:45,  1.46s/it]
+50%|#####     | 30/60 [00:43<00:43,  1.46s/it]
+52%|#####1    | 31/60 [00:44<00:42,  1.46s/it]
+53%|#####3    | 32/60 [00:46<00:40,  1.46s/it]
+55%|#####5    | 33/60 [00:47<00:39,  1.45s/it]
+57%|#####6    | 34/60 [00:49<00:37,  1.46s/it]
+58%|#####8    | 35/60 [00:50<00:36,  1.46s/it]
+60%|######    | 36/60 [00:52<00:34,  1.46s/it]
+62%|######1   | 37/60 [00:53<00:33,  1.45s/it]
+63%|######3   | 38/60 [00:55<00:32,  1.46s/it]
+65%|######5   | 39/60 [00:56<00:30,  1.46s/it]
+67%|######6   | 40/60 [00:58<00:29,  1.45s/it]
+68%|######8   | 41/60 [00:59<00:27,  1.45s/it]
+70%|#######   | 42/60 [01:00<00:26,  1.45s/it]
+72%|#######1  | 43/60 [01:02<00:24,  1.46s/it]
+73%|#######3  | 44/60 [01:03<00:23,  1.46s/it]
+75%|#######5  | 45/60 [01:05<00:21,  1.46s/it]
+77%|#######6  | 46/60 [01:06<00:20,  1.45s/it]
+78%|#######8  | 47/60 [01:08<00:18,  1.45s/it]
+80%|########  | 48/60 [01:09<00:17,  1.45s/it]
+82%|########1 | 49/60 [01:11<00:15,  1.45s/it]
+83%|########3 | 50/60 [01:12<00:14,  1.45s/it]
+85%|########5 | 51/60 [01:14<00:13,  1.46s/it]
+87%|########6 | 52/60 [01:15<00:11,  1.46s/it]
+88%|########8 | 53/60 [01:16<00:10,  1.46s/it]
+90%|######### | 54/60 [01:18<00:08,  1.46s/it]
+92%|#########1| 55/60 [01:19<00:07,  1.46s/it]
+93%|#########3| 56/60 [01:21<00:05,  1.46s/it]
+95%|#########5| 57/60 [01:22<00:04,  1.45s/it]
+97%|#########6| 58/60 [01:24<00:02,  1.46s/it]
+98%|#########8| 59/60 [01:25<00:01,  1.46s/it]
+100%|##########| 60/60 [01:27<00:00,  1.45s/it]
+100%|##########| 60/60 [01:27<00:00,  1.45s/it]
+[val iter 1] [6/8] P0/HEM_PA89.nii.gz
+0%|          | 0/35 [00:00<?, ?it/s]
+3%|2         | 1/35 [00:01<00:47,  1.40s/it]
+6%|5         | 2/35 [00:02<00:46,  1.40s/it]
+9%|8         | 3/35 [00:04<00:44,  1.40s/it]
+11%|#1        | 4/35 [00:05<00:43,  1.41s/it]
+14%|#4        | 5/35 [00:07<00:42,  1.42s/it]
+17%|#7        | 6/35 [00:08<00:41,  1.42s/it]
+20%|##        | 7/35 [00:09<00:39,  1.43s/it]
+23%|##2       | 8/35 [00:11<00:38,  1.43s/it]
+26%|##5       | 9/35 [00:12<00:37,  1.44s/it]
+29%|##8       | 10/35 [00:14<00:36,  1.44s/it]
+31%|###1      | 11/35 [00:15<00:34,  1.44s/it]
+34%|###4      | 12/35 [00:17<00:33,  1.44s/it]
+37%|###7      | 13/35 [00:18<00:31,  1.44s/it]
+40%|####      | 14/35 [00:20<00:30,  1.45s/it]
+43%|####2     | 15/35 [00:21<00:28,  1.45s/it]
+46%|####5     | 16/35 [00:22<00:27,  1.45s/it]
+49%|####8     | 17/35 [00:24<00:26,  1.45s/it]
+51%|#####1    | 18/35 [00:25<00:24,  1.45s/it]
+54%|#####4    | 19/35 [00:27<00:23,  1.45s/it]
+57%|#####7    | 20/35 [00:28<00:21,  1.45s/it]
+60%|######    | 21/35 [00:30<00:20,  1.44s/it]
+63%|######2   | 22/35 [00:31<00:18,  1.44s/it]
+66%|######5   | 23/35 [00:33<00:17,  1.43s/it]
+69%|######8   | 24/35 [00:34<00:15,  1.43s/it]
+71%|#######1  | 25/35 [00:35<00:14,  1.43s/it]
+74%|#######4  | 26/35 [00:37<00:12,  1.42s/it]
+77%|#######7  | 27/35 [00:38<00:11,  1.42s/it]
+80%|########  | 28/35 [00:40<00:09,  1.42s/it]
+83%|########2 | 29/35 [00:41<00:08,  1.42s/it]
+86%|########5 | 30/35 [00:42<00:07,  1.43s/it]
+89%|########8 | 31/35 [00:44<00:05,  1.42s/it]
+91%|#########1| 32/35 [00:45<00:04,  1.43s/it]
+94%|#########4| 33/35 [00:47<00:02,  1.43s/it]
+97%|#########7| 34/35 [00:48<00:01,  1.43s/it]
+100%|##########| 35/35 [00:50<00:00,  1.43s/it]
+100%|##########| 35/35 [00:50<00:00,  1.43s/it]
+[val iter 1] [7/8] P0/HEM_PA101.nii.gz
+0%|          | 0/60 [00:00<?, ?it/s]
+2%|1         | 1/60 [00:01<01:21,  1.38s/it]
+3%|3         | 2/60 [00:02<01:20,  1.39s/it]
+5%|5         | 3/60 [00:04<01:19,  1.40s/it]
+7%|6         | 4/60 [00:05<01:18,  1.41s/it]
+8%|8         | 5/60 [00:07<01:17,  1.41s/it]
+10%|#         | 6/60 [00:08<01:16,  1.41s/it]
+12%|#1        | 7/60 [00:09<01:14,  1.41s/it]
+13%|#3        | 8/60 [00:11<01:13,  1.42s/it]
+15%|#5        | 9/60 [00:12<01:12,  1.42s/it]
+17%|#6        | 10/60 [00:14<01:11,  1.42s/it]
+18%|#8        | 11/60 [00:15<01:09,  1.43s/it]
+20%|##        | 12/60 [00:17<01:08,  1.43s/it]
+22%|##1       | 13/60 [00:18<01:07,  1.43s/it]
+23%|##3       | 14/60 [00:19<01:05,  1.43s/it]
+25%|##5       | 15/60 [00:21<01:04,  1.43s/it]
+27%|##6       | 16/60 [00:22<01:03,  1.43s/it]
+28%|##8       | 17/60 [00:24<01:02,  1.44s/it]
+30%|###       | 18/60 [00:25<01:00,  1.44s/it]
+32%|###1      | 19/60 [00:27<00:59,  1.44s/it]
+33%|###3      | 20/60 [00:28<00:57,  1.44s/it]
+35%|###5      | 21/60 [00:29<00:56,  1.44s/it]
+37%|###6      | 22/60 [00:31<00:54,  1.44s/it]
+38%|###8      | 23/60 [00:32<00:53,  1.44s/it]
+40%|####      | 24/60 [00:34<00:52,  1.44s/it]
+42%|####1     | 25/60 [00:35<00:50,  1.44s/it]
+43%|####3     | 26/60 [00:37<00:48,  1.44s/it]
+45%|####5     | 27/60 [00:38<00:47,  1.44s/it]
+47%|####6     | 28/60 [00:40<00:45,  1.44s/it]
+48%|####8     | 29/60 [00:41<00:44,  1.44s/it]
+50%|#####     | 30/60 [00:42<00:43,  1.44s/it]
+52%|#####1    | 31/60 [00:44<00:41,  1.43s/it]
+53%|#####3    | 32/60 [00:45<00:40,  1.44s/it]
+55%|#####5    | 33/60 [00:47<00:38,  1.43s/it]
+57%|#####6    | 34/60 [00:48<00:37,  1.43s/it]
+58%|#####8    | 35/60 [00:50<00:35,  1.43s/it]
+60%|######    | 36/60 [00:51<00:34,  1.43s/it]
+62%|######1   | 37/60 [00:52<00:32,  1.43s/it]
+63%|######3   | 38/60 [00:54<00:31,  1.42s/it]
+65%|######5   | 39/60 [00:55<00:29,  1.42s/it]
+67%|######6   | 40/60 [00:57<00:28,  1.42s/it]
+68%|######8   | 41/60 [00:58<00:26,  1.42s/it]
+70%|#######   | 42/60 [01:00<00:25,  1.42s/it]
+72%|#######1  | 43/60 [01:01<00:24,  1.43s/it]
+73%|#######3  | 44/60 [01:02<00:22,  1.42s/it]
+75%|#######5  | 45/60 [01:04<00:21,  1.42s/it]
+77%|#######6  | 46/60 [01:05<00:19,  1.43s/it]
+78%|#######8  | 47/60 [01:07<00:18,  1.42s/it]
+80%|########  | 48/60 [01:08<00:17,  1.42s/it]
+82%|########1 | 49/60 [01:09<00:15,  1.42s/it]
+83%|########3 | 50/60 [01:11<00:14,  1.43s/it]
+85%|########5 | 51/60 [01:12<00:12,  1.43s/it]
+87%|########6 | 52/60 [01:14<00:11,  1.43s/it]
+88%|########8 | 53/60 [01:15<00:10,  1.43s/it]
+90%|######### | 54/60 [01:17<00:08,  1.43s/it]
+92%|#########1| 55/60 [01:18<00:07,  1.43s/it]
+93%|#########3| 56/60 [01:20<00:05,  1.43s/it]
+95%|#########5| 57/60 [01:21<00:04,  1.43s/it]
+97%|#########6| 58/60 [01:22<00:02,  1.43s/it]
+98%|#########8| 59/60 [01:24<00:01,  1.43s/it]
+100%|##########| 60/60 [01:25<00:00,  1.43s/it]
+100%|##########| 60/60 [01:25<00:00,  1.43s/it]
+[val iter 1] [8/8] P0/HCC_10020116_20180118.nii.gz
+0%|          | 0/12 [00:00<?, ?it/s]
+8%|8         | 1/12 [00:01<00:15,  1.41s/it]
+17%|#6        | 2/12 [00:02<00:14,  1.40s/it]
+25%|##5       | 3/12 [00:04<00:12,  1.41s/it]
+33%|###3      | 4/12 [00:05<00:11,  1.41s/it]
+42%|####1     | 5/12 [00:07<00:09,  1.42s/it]
+50%|#####     | 6/12 [00:08<00:08,  1.42s/it]
+58%|#####8    | 7/12 [00:09<00:07,  1.42s/it]
+67%|######6   | 8/12 [00:11<00:05,  1.42s/it]
+75%|#######5  | 9/12 [00:12<00:04,  1.42s/it]
+83%|########3 | 10/12 [00:14<00:02,  1.42s/it]
+92%|#########1| 11/12 [00:15<00:01,  1.42s/it]
+100%|##########| 12/12 [00:17<00:00,  1.42s/it]
+100%|##########| 12/12 [00:17<00:00,  1.42s/it]
+Saved per-case metrics: results_TMI/stage2b_soft_shell_w05_bg_dilate5_lora_qkv_single_gpu_P0_liver/validation/iter_000001/metrics_per_case.csv
+Saved summary metrics: results_TMI/stage2b_soft_shell_w05_bg_dilate5_lora_qkv_single_gpu_P0_liver/validation/iter_000001/metrics_summary.csv
+Validation mean Dice=0.688969, mean mIoU=0.537585
+Saved adapted VoxTell checkpoint to save_model_feta3d/stage2b_soft_shell_w05_bg_dilate5_lora_qkv_single_gpu_P0_liver/checkpoint_final.pth
+Skipping final test_voxtell because run_final_test=False

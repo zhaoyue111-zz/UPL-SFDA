@@ -1,0 +1,37 @@
+TP/FP signal AUROC on UPL-predicted foreground voxels
+Positive class: TP = predicted foreground and GT foreground
+Negative class: FP = predicted foreground and GT background
+auc_tp_higher assumes larger signal means more TP-like; separability_auc=max(AUC, 1-AUC).
+
+Global AUROC
+signal	auc_tp_higher	separability_auc	tp_voxels	fp_voxels	mean_tp_score	mean_fp_score
+upl_mean_probability	0.761267	0.761267	6626604	4125311	0.887741	0.706257
+upl_prediction_variance	0.251626	0.748374	6626604	4125311	0.036694	0.099535
+visual_prototype_gap	0.603012	0.603012	6626604	4125311	0.020359	0.010532
+
+Per-case AUROC
+case	signal	auc_tp_higher	separability_auc	tp_voxels	fp_voxels	mean_tp_score	mean_fp_score
+CYST_PA62.nii.gz	upl_mean_probability	0.770106	0.770106	947699	672263	0.868865	0.681831
+CYST_PA62.nii.gz	upl_prediction_variance	0.217208	0.782792	947699	672263	0.041827	0.120989
+CYST_PA62.nii.gz	visual_prototype_gap	0.628225	0.628225	947699	672263	0.020734	0.007043
+HEM_PA29.nii.gz	upl_mean_probability	0.687906	0.687906	1170533	915907	0.865549	0.730890
+HEM_PA29.nii.gz	upl_prediction_variance	0.325932	0.674068	1170533	915907	0.043528	0.086439
+HEM_PA29.nii.gz	visual_prototype_gap	0.468380	0.531620	1170533	915907	0.012934	0.016025
+HEP_PA28.nii.gz	upl_mean_probability	0.764633	0.764633	772019	444581	0.848396	0.667680
+HEP_PA28.nii.gz	upl_prediction_variance	0.266319	0.733681	772019	444581	0.058638	0.121795
+HEP_PA28.nii.gz	visual_prototype_gap	0.739494	0.739494	772019	444581	0.024799	0.001819
+HEM_PA107.nii.gz	upl_mean_probability	0.840298	0.840298	748290	506501	0.946390	0.728260
+HEM_PA107.nii.gz	upl_prediction_variance	0.154234	0.845766	748290	506501	0.013373	0.094955
+HEM_PA107.nii.gz	visual_prototype_gap	0.577925	0.577925	748290	506501	0.025997	0.018621
+HEM_PA81.nii.gz	upl_mean_probability	0.795782	0.795782	1278672	583687	0.872242	0.659113
+HEM_PA81.nii.gz	upl_prediction_variance	0.208641	0.791359	1278672	583687	0.039594	0.121612
+HEM_PA81.nii.gz	visual_prototype_gap	0.727786	0.727786	1278672	583687	0.021954	0.002614
+HEM_PA89.nii.gz	upl_mean_probability	0.753452	0.753452	619018	288346	0.933936	0.768778
+HEM_PA89.nii.gz	upl_prediction_variance	0.265049	0.734951	619018	288346	0.020139	0.062629
+HEM_PA89.nii.gz	visual_prototype_gap	0.639312	0.639312	619018	288346	0.024604	0.009324
+HEM_PA101.nii.gz	upl_mean_probability	0.782772	0.782772	852638	588667	0.901244	0.711090
+HEM_PA101.nii.gz	upl_prediction_variance	0.258942	0.741058	852638	588667	0.033580	0.081008
+HEM_PA101.nii.gz	visual_prototype_gap	0.645743	0.645743	852638	588667	0.025724	0.011130
+HCC_10020116_20180118.nii.gz	upl_mean_probability	0.752062	0.752062	237735	125359	0.930073	0.758193
+HCC_10020116_20180118.nii.gz	upl_prediction_variance	0.248127	0.751873	237735	125359	0.023391	0.088811
+HCC_10020116_20180118.nii.gz	visual_prototype_gap	0.243607	0.756393	237735	125359	-0.015622	0.024145

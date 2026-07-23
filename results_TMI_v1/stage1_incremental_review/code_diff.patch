@@ -1,0 +1,489 @@
+diff --git a/run_3d_upl_CUDA.py b/run_3d_upl_CUDA.py
+index 9f5cefc..23f5e9f 100644
+--- a/run_3d_upl_CUDA.py
++++ b/run_3d_upl_CUDA.py
+@@ -291,6 +291,76 @@ def _binary_dice_iou(pred, gt, eps=1e-7):
+     return float(dice), float(iou)
+ 
+ 
++def _safe_surface_distance(metric_name, pred, gt, spacing=None):
++    pred = pred.astype(bool, copy=False)
++    gt = gt.astype(bool, copy=False)
++    if not pred.any() or not gt.any():
++        return float("nan")
++    union = np.logical_or(pred, gt)
++    coords = np.argwhere(union)
++    starts = np.maximum(coords.min(axis=0) - 2, 0)
++    stops = np.minimum(coords.max(axis=0) + 3, pred.shape)
++    slicer = tuple(slice(int(start), int(stop)) for start, stop in zip(starts, stops))
++    pred = pred[slicer]
++    gt = gt[slicer]
++    try:
++        from medpy import metric
++
++        fn = metric.binary.hd95 if metric_name == "hd95" else metric.binary.assd
++        return float(fn(pred, gt, voxelspacing=spacing))
++    except Exception as exc:
++        print(f"Warning: failed to compute {metric_name}: {exc}")
++        return float("nan")
++
++
++def _connected_component_stats(mask):
++    mask = mask.astype(bool, copy=False)
++    if not mask.any():
++        return 0, 0.0
++    try:
++        from scipy import ndimage
++
++        structure = np.ones((3, 3, 3), dtype=np.uint8)
++        components, component_count = ndimage.label(mask, structure=structure)
++        if component_count == 0:
++            return 0, 0.0
++        sizes = np.bincount(components.ravel())[1:]
++        return int(component_count), float(sizes.max() / mask.sum(dtype=np.int64))
++    except Exception as exc:
++        print(f"Warning: failed to compute connected components: {exc}")
++        return -1, float("nan")
++
++
++def _binary_segmentation_metrics(pred, gt, spacing=None):
++    pred = np.asarray(pred).astype(bool)
++    gt = np.asarray(gt).astype(bool)
++    if pred.shape != gt.shape:
++        raise ValueError(f"Prediction/GT shape mismatch: prediction={pred.shape}, gt={gt.shape}")
++    dice, iou = _binary_dice_iou(pred, gt)
++    tp = int(np.logical_and(pred, gt).sum(dtype=np.int64))
++    fp = int(np.logical_and(pred, np.logical_not(gt)).sum(dtype=np.int64))
++    fn = int(np.logical_and(np.logical_not(pred), gt).sum(dtype=np.int64))
++    pred_volume = int(pred.sum(dtype=np.int64))
++    gt_volume = int(gt.sum(dtype=np.int64))
++    component_count, largest_component_ratio = _connected_component_stats(pred)
++    return {
++        "dice": dice,
++        "iou": iou,
++        "miou": iou,
++        "precision": float(tp / (tp + fp)) if (tp + fp) > 0 else (1.0 if gt_volume == 0 else 0.0),
++        "recall": float(tp / (tp + fn)) if (tp + fn) > 0 else 1.0,
++        "fp_volume": fp,
++        "fn_volume": fn,
++        "hd95": _safe_surface_distance("hd95", pred, gt, spacing=spacing),
++        "assd": _safe_surface_distance("assd", pred, gt, spacing=spacing),
++        "connected_components": component_count,
++        "largest_component_ratio": largest_component_ratio,
++        "pred_liver_voxels": pred_volume,
++        "gt_liver_voxels": gt_volume,
++        "pred_gt_volume_ratio": float(pred_volume / gt_volume) if gt_volume > 0 else float("inf"),
++    }
++
++
+ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+     output_root = Path(output_root)
+     output_root.mkdir(parents=True, exist_ok=True)
+@@ -302,6 +372,15 @@ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+ 
+     mean_dice = float(np.mean([float(row["dice"]) for row in metric_rows]))
+     mean_iou = float(np.mean([float(row["iou"]) for row in metric_rows]))
++    mean_precision = float(np.mean([float(row["precision"]) for row in metric_rows]))
++    mean_recall = float(np.mean([float(row["recall"]) for row in metric_rows]))
++    mean_fp_volume = float(np.mean([float(row["fp_volume"]) for row in metric_rows]))
++    mean_fn_volume = float(np.mean([float(row["fn_volume"]) for row in metric_rows]))
++    mean_hd95 = float(np.nanmean([float(row["hd95"]) for row in metric_rows]))
++    mean_assd = float(np.nanmean([float(row["assd"]) for row in metric_rows]))
++    mean_components = float(np.mean([float(row["connected_components"]) for row in metric_rows]))
++    mean_largest_component_ratio = float(np.nanmean([float(row["largest_component_ratio"]) for row in metric_rows]))
++    mean_pred_gt_volume_ratio = float(np.mean([float(row["pred_gt_volume_ratio"]) for row in metric_rows]))
+     mean_dice_delta = float(
+         np.mean([float(row["dice_delta"]) for row in metric_rows if np.isfinite(float(row["dice_delta"]))]))
+     mean_iou_delta = float(
+@@ -313,6 +392,15 @@ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+             "mean_dice": mean_dice,
+             "mean_iou": mean_iou,
+             "mean_miou": mean_iou,
++            "mean_precision": mean_precision,
++            "mean_recall": mean_recall,
++            "mean_fp_volume": mean_fp_volume,
++            "mean_fn_volume": mean_fn_volume,
++            "mean_hd95": mean_hd95,
++            "mean_assd": mean_assd,
++            "mean_connected_components": mean_components,
++            "mean_largest_component_ratio": mean_largest_component_ratio,
++            "mean_pred_gt_volume_ratio": mean_pred_gt_volume_ratio,
+             "mean_dice_delta": mean_dice_delta,
+             "mean_iou_delta": mean_iou_delta,
+             "num_cases": len(metric_rows),
+@@ -323,6 +411,15 @@ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+             "mean_dice": mean_dice,
+             "mean_iou": mean_iou,
+             "mean_miou": mean_iou,
++            "mean_precision": mean_precision,
++            "mean_recall": mean_recall,
++            "mean_fp_volume": mean_fp_volume,
++            "mean_fn_volume": mean_fn_volume,
++            "mean_hd95": mean_hd95,
++            "mean_assd": mean_assd,
++            "mean_connected_components": mean_components,
++            "mean_largest_component_ratio": mean_largest_component_ratio,
++            "mean_pred_gt_volume_ratio": mean_pred_gt_volume_ratio,
+             "mean_dice_delta": mean_dice_delta,
+             "mean_iou_delta": mean_iou_delta,
+             "num_cases": "",
+@@ -338,6 +435,15 @@ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+                 "mean_dice",
+                 "mean_iou",
+                 "mean_miou",
++                "mean_precision",
++                "mean_recall",
++                "mean_fp_volume",
++                "mean_fn_volume",
++                "mean_hd95",
++                "mean_assd",
++                "mean_connected_components",
++                "mean_largest_component_ratio",
++                "mean_pred_gt_volume_ratio",
+                 "mean_dice_delta",
+                 "mean_iou_delta",
+                 "num_cases",
+@@ -351,6 +457,14 @@ def _write_metric_tables(metric_rows, output_root, prompt, label_value):
+     return mean_dice, mean_iou
+ 
+ 
++def _read_metric_rows(metrics_csv):
++    metrics_csv = Path(metrics_csv)
++    if not metrics_csv.exists():
++        raise FileNotFoundError(f"Baseline metrics CSV not found: {metrics_csv}")
++    with metrics_csv.open(newline="") as handle:
++        return list(csv.DictReader(handle))
++
++
+ def _write_debug_nii(array, path, reference_image=None, dtype=np.float32):
+     array = np.asarray(array)
+     image = sitk.GetImageFromArray(array.astype(dtype, copy=False))
+@@ -505,6 +619,7 @@ def _make_predictor(config):
+     train_cfg = config["train"]
+     voxtell_root = Path(train_cfg.get("voxtell_root", "/data/zy/VoxTell_from_disk"))
+     voxtell_model_dir = Path(train_cfg.get("voxtell_model_dir", voxtell_root / "model"))
++    prompt = train_cfg.get("prompt", "liver")
+     gpus = _gpu_list(train_cfg.get("gpu", 0))
+ 
+     _add_voxtell_to_path(voxtell_root)
+@@ -512,6 +627,11 @@ def _make_predictor(config):
+ 
+     device = torch.device(f"cuda:{gpus[0]}" if torch.cuda.is_available() else "cpu")
+     predictor = VoxTellPredictor(model_dir=str(voxtell_model_dir), device=device)
++    prompt_embeddings = _embed_prompt(predictor, prompt)
++    if hasattr(predictor, "text_backbone") and predictor.text_backbone is not None:
++        predictor.text_backbone.to("cpu")
++    if torch.cuda.is_available():
++        torch.cuda.empty_cache()
+     num_decoders = int(train_cfg.get("num_decoders", 4))
+     mask_embedding_dropout = float(train_cfg.get("mask_embedding_dropout", 0.1))
+     logit_dropout = float(train_cfg.get("logit_dropout", 0.05))
+@@ -556,6 +676,7 @@ def _make_predictor(config):
+         for decoder in predictor.network.decoder_heads
+     ]
+     print(f"VoxTell base device: {predictor.network.primary_device}; decoder devices: {decoder_devices}")
++    predictor._upl_prompt_embeddings = prompt_embeddings
+     return predictor
+ 
+ 
+@@ -1026,16 +1147,56 @@ def _binary_upl_dice_loss(foreground_probability, foreground_pseudo, foreground_
+     return foreground_loss + background_loss
+ 
+ 
+-def _entropy_probability_loss(probability):
++def _entropy_probability_loss(probability, mask=None):
+     probability = torch.nan_to_num(probability.float(), nan=0.5, posinf=1.0, neginf=0.0)
+     probability = torch.clamp(probability, 1e-6, 1.0 - 1e-6)
+     entropy = -(
+             probability * torch.log2(probability)
+             + (1.0 - probability) * torch.log2(1.0 - probability)
+     )
++    if mask is not None:
++        mask = mask.to(device=entropy.device, dtype=entropy.dtype)
++        denominator = mask.sum().clamp_min(1.0)
++        return (entropy * mask).sum() / denominator
+     return entropy.mean()
+ 
+ 
++def _stage1_entropy_loss(
++        mean_probability,
++        probabilities,
++        mode,
++        pseudo_threshold,
++        background_threshold,
++        uncertainty_threshold,
++        confidence_threshold,
++):
++    mode = str(mode).strip().lower()
++    if mode in {"off", "none", "disabled", "zero"}:
++        return mean_probability.new_zeros(())
++    if mode in {"global", "all"}:
++        return _entropy_probability_loss(mean_probability)
++
++    stacked_probabilities = torch.stack(probabilities, dim=0)
++    uncertainty = stacked_probabilities.std(dim=0, unbiased=False)
++    reliable = uncertainty <= uncertainty_threshold
++
++    if mode in {"confident", "high_confidence", "high-confidence"}:
++        confidence = torch.abs(mean_probability - 0.5) * 2.0
++        mask = (confidence >= confidence_threshold) & reliable
++        return _entropy_probability_loss(mean_probability, mask.float())
++
++    if mode in {"exclude_boundary", "no_boundary", "boundary_ignore", "ignore_boundary"}:
++        boundary = (
++            ((mean_probability > background_threshold) & (mean_probability < pseudo_threshold))
++            | (uncertainty > uncertainty_threshold)
++        )
++        return _entropy_probability_loss(mean_probability, (~boundary).float())
++
++    raise ValueError(
++        f"Unknown entropy_mode={mode!r}. Use one of: global, off, confident, exclude_boundary."
++    )
++
++
+ def _pseudo_from_first_forward(logits_all, pseudo_threshold, background_threshold, uncertainty_threshold):
+     probabilities = torch.stack([torch.sigmoid(logits[:, 0:1].float()) for logits in logits_all], dim=0)
+     probabilities = torch.nan_to_num(probabilities, nan=0.0, posinf=1.0, neginf=0.0)
+@@ -1055,6 +1216,8 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir,
+     num_epochs = int(train_cfg.get("num_epochs", 15))
+     lr = float(train_cfg.get("lr", 1e-5))
+     entropy_weight = float(train_cfg.get("entropy_weight", 1.0))
++    entropy_mode = train_cfg.get("entropy_mode", "global")
++    entropy_confidence_threshold = float(train_cfg.get("entropy_confidence_threshold", 0.8))
+     dice_weight = float(train_cfg.get("dice_weight", 1.0))
+     background_threshold = float(train_cfg.get("background_threshold", train_cfg.get("background_conf_threshold", 0.1)))
+     pseudo_threshold = float(train_cfg.get("pseudo_threshold", 0.5))
+@@ -1123,20 +1286,33 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir,
+     total_params = sum(parameter.numel() for parameter in predictor.network.parameters())
+     trainable_params = sum(parameter.numel() for parameter in optimizer_params)
+     print(f"Trainable mode: {trainable}; trainable parameters: {trainable_params}/{total_params}")
++    print(
++        "Stage 1 entropy: mode={} weight={} confidence_threshold={} uncertainty_threshold={}".format(
++            entropy_mode,
++            entropy_weight,
++            entropy_confidence_threshold,
++            uncertainty_threshold,
++        )
++    )
+     optimizer = torch.optim.Adam(optimizer_params, lr=lr, betas=(0.9, 0.999))
+     scaler = torch.amp.GradScaler('cuda', enabled=use_amp)
+ 
+     result_dir = Path(result_dir)
+-    print("Validating zero-shot VoxTell before adaptation")
+-    _, _, baseline_rows = validate_and_save_voxtell_masks(
+-        config,
+-        predictor,
+-        val_cases,
+-        result_dir,
+-        iteration=0,
+-        embeddings=embeddings,
+-        baseline_rows=None,
+-    )
++    baseline_metrics_csv = train_cfg.get("baseline_metrics_csv", None)
++    if baseline_metrics_csv:
++        baseline_rows = _read_metric_rows(baseline_metrics_csv)
++        print(f"Loaded baseline metrics from {baseline_metrics_csv}; n={len(baseline_rows)}")
++    else:
++        print("Validating zero-shot VoxTell before adaptation")
++        _, _, baseline_rows = validate_and_save_voxtell_masks(
++            config,
++            predictor,
++            val_cases,
++            result_dir,
++            iteration=0,
++            embeddings=embeddings,
++            baseline_rows=None,
++        )
+ 
+     predictor.network.train()
+     for epoch in range(num_epochs):
+@@ -1200,7 +1376,15 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir,
+                     for probability in probabilities
+                 ]).sum()
+                 mean_probability = torch.stack(probabilities, dim=0).mean(dim=0)
+-                entropy_loss = _entropy_probability_loss(mean_probability)
++                entropy_loss = _stage1_entropy_loss(
++                    mean_probability,
++                    probabilities,
++                    entropy_mode,
++                    pseudo_threshold,
++                    background_threshold,
++                    uncertainty_threshold,
++                    entropy_confidence_threshold,
++                )
+                 loss = dice_weight * dice_loss + entropy_weight * entropy_loss
+                 if not torch.isfinite(loss):
+                     skipped_tiles += 1
+@@ -1299,27 +1483,20 @@ def test_voxtell(config, predictor, cases, result_dir, embeddings=None):
+         label, _ = reader_writer.read_seg(str(label_path))
+         prediction = _predict_single_image_with_embeddings(predictor, image, embeddings, predict_threshold)[0].astype(
+             np.uint8)
+-        gt_liver = label == liver_label
+-        dice, iou = _binary_dice_iou(prediction > 0, gt_liver)
++        gt_liver = np.squeeze(label == liver_label)
++        metrics = _binary_segmentation_metrics(prediction > 0, gt_liver)
+ 
+         pred_path = pred_dir / image_path.name
+         reader_writer.write_seg(prediction, str(pred_path), image_props)
+-        rows.append(
+-            {
+-                "case": image_path.name,
+-                "dice": dice,
+-                "iou": iou,
+-                "miou": iou,
+-                "pred_liver_voxels": int((prediction > 0).sum(dtype=np.int64)),
+-                "gt_liver_voxels": int(gt_liver.sum(dtype=np.int64)),
+-                "prediction": str(pred_path),
+-            }
+-        )
++        row = {"case": image_path.name}
++        row.update(metrics)
++        row["prediction"] = str(pred_path)
++        rows.append(row)
+ 
+     with metrics_path.open("w", newline="") as handle:
+         writer = csv.DictWriter(
+             handle,
+-            fieldnames=["case", "dice", "iou", "miou", "pred_liver_voxels", "gt_liver_voxels", "prediction"],
++            fieldnames=list(rows[0].keys()),
+         )
+         writer.writeheader()
+         writer.writerows(rows)
+@@ -1347,6 +1524,7 @@ def validate_and_save_voxtell_masks(
+     sequence = train_cfg.get("sequence", "P0")
+     predict_threshold = float(train_cfg.get("predict_threshold", 0.5))
+     crop_nonzero = _as_bool(train_cfg.get("crop_to_nonzero", True), True)
++    save_decoder_metrics = _as_bool(train_cfg.get("save_decoder_metrics", True), True)
+     use_decoder_intensity_augmentations = _as_bool(
+         train_cfg.get(
+             "use_decoder_intensity_augmentations",
+@@ -1370,7 +1548,6 @@ def validate_and_save_voxtell_masks(
+             print(f"[val iter {int(iteration)}] [{image_index}/{len(cases)}] {sequence}/{image_path.name}")
+             image, image_props = reader_writer.read_images([str(image_path)])
+             label, _ = reader_writer.read_seg(str(label_path))
+-            preprocessed_image, bbox, _ = _preprocess_image(predictor, image, crop_nonzero)
+             prediction = _predict_single_image_with_embeddings(
+                 predictor,
+                 image,
+@@ -1379,32 +1556,9 @@ def validate_and_save_voxtell_masks(
+             )[0].astype(np.uint8)
+             label_map_prediction = (prediction > 0).astype(np.uint8) * np.uint8(liver_label)
+             gt_liver = np.squeeze(label == liver_label)
+-            dice, iou = _binary_dice_iou(prediction > 0, gt_liver)
+-
+-            cropped_label = _crop_label_to_bbox(label, bbox)
+-            decoder_gt_liver = np.squeeze(cropped_label == liver_label)
+-            decoder_probabilities = _sliding_window_decoder_probabilities(
+-                predictor,
+-                preprocessed_image,
+-                embeddings,
+-                use_intensity_augmentations=use_decoder_intensity_augmentations,
+-                return_decoder_inputs=False,
+-            )
+-            if decoder_probabilities.shape[1:] != decoder_gt_liver.shape:
+-                raise ValueError(
+-                    f"Decoder metric shape mismatch for {image_path.name}: "
+-                    f"prediction={decoder_probabilities.shape[1:]}, gt={decoder_gt_liver.shape}"
+-                )
+-            decoder_metric_rows.extend(
+-                _decoder_liver_metric_rows(
+-                    decoder_probabilities,
+-                    decoder_gt_liver,
+-                    predict_threshold,
+-                    image_path.name,
+-                    sequence,
+-                    iteration,
+-                )
+-            )
++            metrics = _binary_segmentation_metrics(prediction > 0, gt_liver)
++            dice = metrics["dice"]
++            iou = metrics["iou"]
+ 
+             baseline = baseline_by_case.get(image_path.name)
+             baseline_dice = float(baseline["dice"]) if baseline is not None else dice
+@@ -1412,29 +1566,55 @@ def validate_and_save_voxtell_masks(
+             dice_delta = dice - baseline_dice
+             iou_delta = iou - baseline_iou
+ 
++            if save_decoder_metrics:
++                preprocessed_image, bbox, _ = _preprocess_image(predictor, image, crop_nonzero)
++                cropped_label = _crop_label_to_bbox(label, bbox)
++                decoder_gt_liver = np.squeeze(cropped_label == liver_label)
++                decoder_probabilities = _sliding_window_decoder_probabilities(
++                    predictor,
++                    preprocessed_image,
++                    embeddings,
++                    use_intensity_augmentations=use_decoder_intensity_augmentations,
++                    return_decoder_inputs=False,
++                )
++                if decoder_probabilities.shape[1:] != decoder_gt_liver.shape:
++                    raise ValueError(
++                        f"Decoder metric shape mismatch for {image_path.name}: "
++                        f"prediction={decoder_probabilities.shape[1:]}, gt={decoder_gt_liver.shape}"
++                    )
++                decoder_metric_rows.extend(
++                    _decoder_liver_metric_rows(
++                        decoder_probabilities,
++                        decoder_gt_liver,
++                        predict_threshold,
++                        image_path.name,
++                        sequence,
++                        iteration,
++                    )
++                )
++
+             pred_path = pred_root / sequence / image_path.name
+             pred_path.parent.mkdir(parents=True, exist_ok=True)
+             reader_writer.write_seg(label_map_prediction, str(pred_path), image_props)
+-            metric_rows.append(
++            row = {
++                "sequence": sequence,
++                "case": image_path.name,
++                "label": liver_label,
++                "prompt": prompt,
++            }
++            row.update(metrics)
++            row.update(
+                 {
+-                    "sequence": sequence,
+-                    "case": image_path.name,
+-                    "label": liver_label,
+-                    "prompt": prompt,
+-                    "dice": dice,
+-                    "iou": iou,
+-                    "miou": iou,
+                     "baseline_dice": baseline_dice,
+                     "baseline_iou": baseline_iou,
+                     "baseline_miou": baseline_iou,
+                     "dice_delta": dice_delta,
+                     "iou_delta": iou_delta,
+                     "miou_delta": iou_delta,
+-                    "pred_liver_voxels": int((prediction > 0).sum(dtype=np.int64)),
+-                    "gt_liver_voxels": int(gt_liver.sum(dtype=np.int64)),
+                     "prediction": str(pred_path),
+                 }
+             )
++            metric_rows.append(row)
+     finally:
+         predictor.network.train(old_training)
+         if predictor.device.type == "cuda":
+@@ -1443,7 +1623,8 @@ def validate_and_save_voxtell_masks(
+     if not metric_rows:
+         return None, None, []
+     mean_dice, mean_iou = _write_metric_tables(metric_rows, val_root, prompt, liver_label)
+-    _write_decoder_metric_tables(decoder_metric_rows, val_root)
++    if save_decoder_metrics:
++        _write_decoder_metric_tables(decoder_metric_rows, val_root)
+     return mean_dice, mean_iou, metric_rows
+ 
+ 
+@@ -1704,7 +1885,8 @@ def run_voxtell_upl_sfda(config, test_only=False, checkpoint_path=None, debug_fi
+     train_cfg["sampling_mask_dir"] = str(sampling_mask_dir)
+ 
+     predictor = _make_predictor(config)
+-    embeddings = _embed_prompt(predictor, prompt)
++    embeddings = getattr(predictor, "_upl_prompt_embeddings", None)
++    embeddings = _embed_prompt(predictor, prompt) if embeddings is None else embeddings.to(predictor.device)
+     if debug_first and checkpoint_path is not None:
+         _load_adapted_checkpoint(predictor, checkpoint_path)
+     if debug_first:

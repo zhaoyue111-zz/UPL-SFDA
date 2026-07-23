@@ -1,0 +1,2 @@
+mean_dice,mean_iou,mean_miou,mean_precision,mean_recall,mean_fp_volume,mean_fn_volume,mean_hd95,mean_assd,mean_connected_components,mean_largest_component_ratio,mean_pred_liver_voxels,mean_gt_liver_voxels,mean_pred_gt_volume_ratio
+0.6969280634413526,0.536911851764329,0.536911851764329,0.5800885566093192,0.8756381401897402,642928.75,135441.375,157.0727219417341,28.440757947756122,64.5,0.9300033970284156,1486546.5,979059.125,1.51709631811722

@@ -1,0 +1,9 @@
+case,dice,iou,miou,pred_liver_voxels,gt_liver_voxels,prediction
+CYST_PA62.nii.gz,0.6284784577882833,0.4582344778739798,0.4582344778739798,1759651,1213326,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/CYST_PA62.nii.gz
+HEM_PA29.nii.gz,0.6317891653940588,0.4617630188376886,0.4617630188376886,2379998,1412055,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEM_PA29.nii.gz
+HEP_PA28.nii.gz,0.7337612462826794,0.5794809581752117,0.5794809581752117,1265904,908370,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEP_PA28.nii.gz
+HEM_PA107.nii.gz,0.6738574565967173,0.5081335034071205,0.5081335034071205,1418731,820615,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEM_PA107.nii.gz
+HEM_PA81.nii.gz,0.7103594046122078,0.550819668016589,0.550819668016589,2164859,1542439,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEM_PA81.nii.gz
+HEM_PA89.nii.gz,0.7722807034954107,0.6290368699866297,0.6290368699866297,954065,658227,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEM_PA89.nii.gz
+HEM_PA101.nii.gz,0.6876472288194695,0.5239804753114615,0.5239804753114615,1565039,1019798,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HEM_PA101.nii.gz
+HCC_10020116_20180118.nii.gz,0.7372508445419937,0.5838458425059517,0.5838458425059517,384125,257643,results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred/HCC_10020116_20180118.nii.gz
