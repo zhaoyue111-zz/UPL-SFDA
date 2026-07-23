@@ -5,7 +5,7 @@ from scipy import ndimage
 import argparse
 import numpy as np
 
-from run_3d_upl_CUDA import _load_voxtell_io, _binary_dice_iou, _embed_prompt, _predict_single_image_with_embeddings, \
+from run_3d_upl_v1 import _load_voxtell_io, _binary_dice_iou, _embed_prompt, _predict_single_image_with_embeddings, \
     _make_predictor, _case_paths, _split_case_paths
 from utils import parse_config
 
@@ -174,11 +174,11 @@ def main():
     #
     # cases = _case_paths(data_root, sequence)
     # train_cases, test_cases = _split_case_paths(cases, split_json)
-    # result_dir = Path("/data/zy/UPL-SFDA/results_TMI/tensity_transform_qkv_P0_liver")
+    # result_dir = Path("/data/zy/UPL-SFDA/results_TMI_v1/tensity_transform_qkv_P0_liver")
     # test_voxtell(config, predictor, test_cases, result_dir, embeddings)
 
     process_preds_and_evaluate(
-        pred_dir="/results_TMI/tensity_transform_qkv_P0_liver/adapted_voxtell_pred_postprocess",
+        pred_dir="/results_TMI_v1/tensity_transform_qkv_P0_liver/adapted_voxtell_pred_postprocess",
         label_dir="/data/zy/CT_MRI_DATA_3D/labels/P0",
         liver_label=5
     )

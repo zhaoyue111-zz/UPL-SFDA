@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-path = ('/data/zy/UPL-SFDA/results_TMI/VoxTell_UPL_SFDA_3D_P0_liver/'
+path = ('/data/zy/UPL-SFDA/results_TMI_v1/VoxTell_UPL_SFDA_3D_P0_liver/'
         'debug_first_case/CYST_PA19/decoder_3_prediction_thr_0.30/mask.npy')
 data = np.load(path)
 
