@@ -21,7 +21,7 @@ from torch.utils.data import DataLoader, Dataset
 from utils import parse_config, set_random
 
 
-DECODER_INTENSITY_GAMMAS = (None, 0.7, 1.5, 0.5)
+DECODER_INTENSITY_GAMMAS = (None, 1.03, 1.08, 1.12)
 
 
 def _decoder_intensity_gamma(head_idx, use_augmentations=False):
@@ -227,8 +227,8 @@ def _preprocess_image(predictor, data, crop_nonzero=True):
 
 def _case_paths(data_root, sequence):
     data_root = Path(data_root)
-    image_dir = data_root / "images" / sequence
-    label_dir = data_root / "labels" / sequence
+    image_dir = data_root / sequence / "images"
+    label_dir = data_root / sequence / "labels"
     if not image_dir.exists():
         raise FileNotFoundError(f"Image directory not found: {image_dir}")
     if not label_dir.exists():
@@ -274,6 +274,24 @@ def _split_case_paths(cases, split_json_path):
     if overlap:
         raise ValueError(f"Train/test split overlap in {split_json_path}: {sorted(overlap)[:5]}")
     return train_cases, test_cases
+
+
+def _select_case_fraction(cases, ratio, seed, split_name):
+    """Select a reproducible subset while preserving the split's original order."""
+    ratio = float(ratio)
+    if ratio > 1.0:
+        if ratio > 100.0:
+            raise ValueError(f"{split_name}_ratio must be in (0, 1] or (1, 100], got {ratio}")
+        ratio /= 100.0
+    if not 0.0 < ratio <= 1.0:
+        raise ValueError(f"{split_name}_ratio must be in (0, 1] or (1, 100], got {ratio}")
+    if ratio == 1.0 or len(cases) <= 1:
+        return list(cases)
+
+    selected_count = max(1, int(np.ceil(len(cases) * ratio)))
+    rng = np.random.default_rng(int(seed))
+    selected_indices = sorted(rng.choice(len(cases), size=selected_count, replace=False).tolist())
+    return [cases[index] for index in selected_indices]
 
 
 def _binary_dice_iou(pred, gt, eps=1e-7):
@@ -1036,6 +1054,15 @@ def _entropy_probability_loss(probability):
     return entropy.mean()
 
 
+def _foreground_growth_loss(mean_probability, reference_mass, allowed_growth):
+    """Penalize foreground probability mass above a fixed per-tile reference."""
+    current_mass = mean_probability.float().sum()
+    reference_mass = current_mass.new_tensor(max(float(reference_mass), 1.0))
+    mass_ratio = current_mass / reference_mass
+    excess_growth = torch.relu(mass_ratio - (1.0 + float(allowed_growth)))
+    return excess_growth.square(), mass_ratio.detach()
+
+
 def _pseudo_from_first_forward(logits_all, pseudo_threshold, background_threshold, uncertainty_threshold):
     probabilities = torch.stack([torch.sigmoid(logits[:, 0:1].float()) for logits in logits_all], dim=0)
     probabilities = torch.nan_to_num(probabilities, nan=0.0, posinf=1.0, neginf=0.0)
@@ -1045,7 +1072,45 @@ def _pseudo_from_first_forward(logits_all, pseudo_threshold, background_threshol
     foreground_confidence = ((mean_probability >= pseudo_threshold) & reliable).float().detach()
     background_confidence = ((mean_probability <= background_threshold) & reliable).float().detach()
     pseudo = (mean_probability >= pseudo_threshold).float().detach()
-    return pseudo, foreground_confidence, background_confidence
+    foreground_probability_mass = float(mean_probability.sum().item())
+    return pseudo, foreground_confidence, background_confidence, foreground_probability_mass
+
+
+def _checkpoint_payload(predictor, train_cfg, epoch=None, val_dice=None):
+    payload = {
+        "network_weights": predictor.network.state_dict(),
+        "upl_num_decoders": len(predictor.network.decoder_heads),
+        "mask_embedding_dropout": predictor.network.mask_embedding_dropout,
+        "logit_dropout": predictor.network.logit_dropout,
+        "architecture": "UPLVoxTellModel",
+        "trainable": train_cfg.get("trainable", train_cfg.get("adaptation_mode", "decoder")),
+        "lora_rank": int(train_cfg.get("lora_rank", 8)),
+        "lora_alpha": float(train_cfg.get("lora_alpha", 16.0)),
+        "lora_dropout": float(train_cfg.get("lora_dropout", 0.0)),
+        "lora_target": train_cfg.get("lora_target", "attention"),
+        "lora_attention": train_cfg.get("lora_attention", "qkv"),
+    }
+    if epoch is not None:
+        payload["epoch"] = int(epoch)
+    if val_dice is not None:
+        payload["val_dice"] = float(val_dice)
+    return payload
+
+
+def _save_adapted_checkpoint(config, predictor, adapted_model_dir, checkpoint_path, epoch=None, val_dice=None):
+    adapted_model_dir = Path(adapted_model_dir)
+    adapted_model_dir.mkdir(parents=True, exist_ok=True)
+    source_model_dir = Path(config["train"].get("voxtell_model_dir", "/mnt/afs2/zy/VoxTell_from_disk/model"))
+    plans_src = source_model_dir / "plans.json"
+    if plans_src.exists():
+        shutil.copy2(plans_src, adapted_model_dir / "plans.json")
+    checkpoint_path = Path(checkpoint_path)
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        _checkpoint_payload(predictor, config["train"], epoch=epoch, val_dice=val_dice),
+        checkpoint_path,
+    )
+    return checkpoint_path
 
 
 def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, result_dir, embeddings=None):
@@ -1056,6 +1121,8 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
     lr = float(train_cfg.get("lr", 1e-5))
     entropy_weight = float(train_cfg.get("entropy_weight", 1.0))
     dice_weight = float(train_cfg.get("dice_weight", 1.0))
+    foreground_growth_weight = float(train_cfg.get("foreground_growth_weight", 0.0))
+    foreground_growth_tolerance = float(train_cfg.get("foreground_growth_tolerance", 0.1))
     background_threshold = float(train_cfg.get("background_threshold", train_cfg.get("background_conf_threshold", 0.1)))
     pseudo_threshold = float(train_cfg.get("pseudo_threshold", 0.5))
     uncertainty_threshold = float(train_cfg.get("uncertainty_threshold", 0.05))
@@ -1079,6 +1146,13 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
     crop_nonzero = _as_bool(train_cfg.get("crop_to_nonzero", True), True)
     tile_training = _as_bool(train_cfg.get("tile_training", False), False)
     tile_step_size = float(train_cfg.get("tile_step_size", 0.5))
+    save_best_checkpoint = _as_bool(train_cfg.get("save_best_checkpoint", True), True)
+    restore_best_after_training = _as_bool(train_cfg.get("restore_best_after_training", True), True)
+
+    if foreground_growth_weight < 0.0:
+        raise ValueError(f"foreground_growth_weight must be non-negative, got {foreground_growth_weight}")
+    if foreground_growth_tolerance < 0.0:
+        raise ValueError(f"foreground_growth_tolerance must be non-negative, got {foreground_growth_tolerance}")
 
     if batch_size != 1:
         raise ValueError("VoxTell prompt embeddings are prepared for batch_size=1 in this script.")
@@ -1125,10 +1199,16 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
     print(f"Trainable mode: {trainable}; trainable parameters: {trainable_params}/{total_params}")
     optimizer = torch.optim.Adam(optimizer_params, lr=lr, betas=(0.9, 0.999))
     scaler = torch.amp.GradScaler('cuda', enabled=use_amp)
+    print(
+        "Foreground growth constraint: weight={} allowed_growth={:.1%}".format(
+            foreground_growth_weight,
+            foreground_growth_tolerance,
+        )
+    )
 
     result_dir = Path(result_dir)
     print("Validating zero-shot VoxTell before adaptation")
-    _, _, baseline_rows = validate_and_save_voxtell_masks(
+    mean_dice, _, baseline_rows = validate_and_save_voxtell_masks(
         config,
         predictor,
         val_cases,
@@ -1137,7 +1217,26 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
         embeddings=embeddings,
         baseline_rows=None,
     )
+    best_checkpoint_path = Path(adapted_model_dir) / "checkpoint_best.pth"
+    best_val_dice = -float("inf")
+    best_epoch = None
+    if save_best_checkpoint and mean_dice is not None:
+        best_val_dice = float(mean_dice)
+        best_epoch = 0
+        _save_adapted_checkpoint(
+            config,
+            predictor,
+            adapted_model_dir,
+            best_checkpoint_path,
+            epoch=best_epoch,
+            val_dice=best_val_dice,
+        )
+        print(
+            f"Saved best validation checkpoint to {best_checkpoint_path} "
+            f"(epoch={best_epoch}, dice={best_val_dice:.6f})"
+        )
 
+    foreground_reference_by_tile = {}
     predictor.network.train()
     for epoch in range(num_epochs):
         print(f"Adapt VoxTell epoch {epoch + 1}/{num_epochs}")
@@ -1146,6 +1245,8 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
             case_loss = 0.0
             case_dice = 0.0
             case_entropy = 0.0
+            case_growth = 0.0
+            case_foreground_mass_ratio = 0.0
             case_confident_fg = 0.0
             case_confident_all = 0.0
             case_prob_mean = 0.0
@@ -1155,7 +1256,8 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
             image_volume = data["image"][0] if tile_training else data["image"].to(predictor.device).detach()
             tiles = list(_training_tiles(image_volume, patch_size, tile_step_size)) if tile_training else [image_volume]
             tile_loss_scale = 1.0 / max(len(tiles), 1)
-            for tile in tiles:
+            case_name = data["name"][0]
+            for tile_index, tile in enumerate(tiles):
                 image = tile.to(predictor.device).detach()
                 with torch.no_grad():
                     with torch.amp.autocast('cuda', enabled=use_amp):
@@ -1164,15 +1266,22 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
                             embeddings,
                             use_intensity_augmentations=use_decoder_intensity_augmentations,
                         )
-                    pseudo, foreground_confidence, background_confidence = _pseudo_from_first_forward(
+                    (
+                        pseudo,
+                        foreground_confidence,
+                        background_confidence,
+                        current_reference_mass,
+                    ) = _pseudo_from_first_forward(
                         first_logits_all,
                         pseudo_threshold,
                         background_threshold,
                         uncertainty_threshold,
                     )
+                    tile_key = (case_name, tile_index)
+                    reference_mass = foreground_reference_by_tile.setdefault(tile_key, current_reference_mass)
                     del first_logits_all
-                    if predictor.device.type == "cuda":
-                        torch.cuda.empty_cache()
+                    # if predictor.device.type == "cuda":
+                    #     torch.cuda.empty_cache()
                 reliable_foreground = pseudo * foreground_confidence
                 if torch.sum(reliable_foreground) < min_pseudo_foreground:
                     skipped_tiles += 1
@@ -1201,7 +1310,16 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
                 ]).sum()
                 mean_probability = torch.stack(probabilities, dim=0).mean(dim=0)
                 entropy_loss = _entropy_probability_loss(mean_probability)
-                loss = dice_weight * dice_loss + entropy_weight * entropy_loss
+                growth_loss, foreground_mass_ratio = _foreground_growth_loss(
+                    mean_probability,
+                    reference_mass,
+                    foreground_growth_tolerance,
+                )
+                loss = (
+                    dice_weight * dice_loss
+                    + entropy_weight * entropy_loss
+                    + foreground_growth_weight * growth_loss
+                )
                 if not torch.isfinite(loss):
                     skipped_tiles += 1
                     continue
@@ -1211,13 +1329,15 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
                 case_loss += float(loss.item())
                 case_dice += float(dice_loss.item())
                 case_entropy += float(entropy_loss.item())
+                case_growth += float(growth_loss.item())
+                case_foreground_mass_ratio += float(foreground_mass_ratio.item())
                 case_confident_fg += float(torch.sum(reliable_foreground).item())
                 case_confident_all += float(torch.sum(confident_all).item())
                 case_prob_mean += float(mean_probability.mean().item())
                 case_prob_max = max(case_prob_max, float(mean_probability.max().item()))
-                del logits_all, probabilities, loss, dice_loss, entropy_loss, mean_probability
-                if predictor.device.type == "cuda":
-                    torch.cuda.empty_cache()
+                del logits_all, probabilities, loss, dice_loss, entropy_loss, growth_loss, mean_probability
+                # if predictor.device.type == "cuda":
+                #     torch.cuda.empty_cache()
 
             if trained_tiles == 0:
                 print(f"Skip {data['name'][0]}: no trainable tiles, skipped_tiles={skipped_tiles}")
@@ -1228,10 +1348,12 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
             scaler.step(optimizer)
             scaler.update()
             print(
-                "loss={:.6f} dice={:.6f} entropy={:.6f} confident_fg={:.0f} confident_all={:.0f} prob_mean={:.4f} prob_max={:.4f} trained_tiles={} skipped_tiles={}".format(
+                "loss={:.6f} dice={:.6f} entropy={:.6f} growth={:.6f} fg_mass_ratio={:.4f} confident_fg={:.0f} confident_all={:.0f} prob_mean={:.4f} prob_max={:.4f} trained_tiles={} skipped_tiles={}".format(
                     case_loss / trained_tiles,
                     case_dice / trained_tiles,
                     case_entropy / trained_tiles,
+                    case_growth / trained_tiles,
+                    case_foreground_mass_ratio / trained_tiles,
                     case_confident_fg,
                     case_confident_all,
                     case_prob_mean / trained_tiles,
@@ -1240,7 +1362,7 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
                     skipped_tiles,
                 )
             )
-        validate_and_save_voxtell_masks(
+        mean_dice, _, _ = validate_and_save_voxtell_masks(
             config,
             predictor,
             val_cases,
@@ -1249,32 +1371,39 @@ def adapt_voxtell(config, predictor, train_cases, val_cases, adapted_model_dir, 
             embeddings=embeddings,
             baseline_rows=baseline_rows,
         )
+        if save_best_checkpoint and mean_dice is not None and float(mean_dice) > best_val_dice:
+            best_val_dice = float(mean_dice)
+            best_epoch = epoch + 1
+            _save_adapted_checkpoint(
+                config,
+                predictor,
+                adapted_model_dir,
+                best_checkpoint_path,
+                epoch=best_epoch,
+                val_dice=best_val_dice,
+            )
+            print(
+                f"Saved best validation checkpoint to {best_checkpoint_path} "
+                f"(epoch={best_epoch}, dice={best_val_dice:.6f})"
+            )
 
     adapted_model_dir = Path(adapted_model_dir)
-    adapted_model_dir.mkdir(parents=True, exist_ok=True)
-    source_model_dir = Path(config["train"].get("voxtell_model_dir", "/mnt/afs2/zy/VoxTell_from_disk/model"))
-    plans_src = source_model_dir / "plans.json"
-    if plans_src.exists():
-        shutil.copy2(plans_src, adapted_model_dir / "plans.json")
     checkpoint_path = adapted_model_dir / "checkpoint_final.pth"
-    torch.save(
-        {
-            "network_weights": predictor.network.state_dict(),
-            "upl_num_decoders": len(predictor.network.decoder_heads),
-            "mask_embedding_dropout": predictor.network.mask_embedding_dropout,
-            "logit_dropout": predictor.network.logit_dropout,
-            "architecture": "UPLVoxTellModel",
-            "trainable": train_cfg.get("trainable", train_cfg.get("adaptation_mode", "decoder")),
-            "lora_rank": int(train_cfg.get("lora_rank", 8)),
-            "lora_alpha": float(train_cfg.get("lora_alpha", 16.0)),
-            "lora_dropout": float(train_cfg.get("lora_dropout", 0.0)),
-            "lora_target": train_cfg.get("lora_target", "attention"),
-            "lora_attention": train_cfg.get("lora_attention", "qkv"),
-        },
+    _save_adapted_checkpoint(
+        config,
+        predictor,
+        adapted_model_dir,
         checkpoint_path,
+        epoch=num_epochs,
     )
-    predictor.network.eval()
     print(f"Saved adapted VoxTell checkpoint to {checkpoint_path}")
+    if save_best_checkpoint:
+        print(f"Best validation checkpoint: {best_checkpoint_path} (epoch={best_epoch}, dice={best_val_dice:.6f})")
+        if restore_best_after_training:
+            _load_adapted_checkpoint(predictor, best_checkpoint_path)
+            print("Restored best validation checkpoint for final testing")
+            return best_checkpoint_path
+    predictor.network.eval()
     return checkpoint_path
 
 
@@ -1694,12 +1823,21 @@ def run_voxtell_upl_sfda(config, test_only=False, checkpoint_path=None, debug_fi
 
     cases = _case_paths(data_root, sequence)
     train_cases, test_cases = _split_case_paths(cases, split_json)
+    total_train_cases = len(train_cases)
+    total_test_cases = len(test_cases)
+    sampling_seed = int(train_cfg.get("sampling_seed", 42))
+    training_ratio = float(train_cfg.get("training_ratio", 1.0))
+    test_ratio = float(train_cfg.get("test_ratio", 1.0))
+    train_cases = _select_case_fraction(train_cases, training_ratio, sampling_seed, "training")
+    test_cases = _select_case_fraction(test_cases, test_ratio, sampling_seed + 1, "test")
     print(
         f"Loaded split from {split_json}: "
-        f"train={len(train_cases)}, test={len(test_cases)}, total_available={len(cases)}"
+        f"train={len(train_cases)}/{total_train_cases}, test={len(test_cases)}/{total_test_cases}, "
+        f"total_available={len(cases)}, training_ratio={training_ratio}, test_ratio={test_ratio}, "
+        f"sampling_seed={sampling_seed}"
     )
-    result_dir = Path("results_TMI_v1") / f"{exp_name}_{sequence}_{prompt}"
-    adapted_model_dir = Path("save_model_feta3d_v1") / f"{exp_name}_{sequence}_{prompt}"
+    result_dir = Path("results_TMI") / f"{exp_name}_{sequence}_{prompt}"
+    adapted_model_dir = Path("save_model_feta3d") / f"{exp_name}_{sequence}_{prompt}"
     sampling_mask_dir = result_dir / "gt_foreground_sampling_masks"
     train_cfg["sampling_mask_dir"] = str(sampling_mask_dir)
 
@@ -1711,7 +1849,13 @@ def run_voxtell_upl_sfda(config, test_only=False, checkpoint_path=None, debug_fi
         debug_first_case(config, predictor, train_cases, result_dir, embeddings, case_index=debug_case_index)
         return
     if test_only:
-        checkpoint_path = checkpoint_path or adapted_model_dir / "checkpoint_final.pth"
+        if checkpoint_path is None:
+            best_checkpoint_path = adapted_model_dir / "checkpoint_best.pth"
+            checkpoint_path = (
+                best_checkpoint_path
+                if best_checkpoint_path.exists()
+                else adapted_model_dir / "checkpoint_final.pth"
+            )
         _load_adapted_checkpoint(predictor, checkpoint_path)
     else:
         prepare_sampling_masks(config, predictor, train_cases, sampling_mask_dir)
@@ -1736,7 +1880,7 @@ def main():
     exp_name = train_cfg.get("exp_name", "VoxTell_UPL_SFDA_3D")
     sequence = train_cfg.get("sequence", "P0")
     prompt = train_cfg.get("prompt", "liver")
-    result_dir = Path("results_TMI_v1") / f"{exp_name}_{sequence}_{prompt}"
+    result_dir = Path("results_TMI") / f"{exp_name}_{sequence}_{prompt}"
     result_dir.mkdir(parents=True, exist_ok=True)
 
     log_path = result_dir / "run.log"

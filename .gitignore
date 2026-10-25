@@ -1,3 +1,5 @@
 *.pth
 *.pt
 *.ckpt
+*.nii.gz
+*.npz

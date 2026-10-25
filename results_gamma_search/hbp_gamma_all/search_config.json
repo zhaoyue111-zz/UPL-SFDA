@@ -1,0 +1,71 @@
+{
+  "config": "/home/ubuntu/zy/pythoncode/sfda/UPL-SFDA/config/train3d.cfg",
+  "backend": "run_3d_upl_CUDA",
+  "data_root": "/data/hilab/datasets/WCH_MRI145",
+  "split_json": "/data/hilab/datasets/WCH_MRI145/HBP/split.json",
+  "sequence": "HBP",
+  "prompt": "liver cancer",
+  "label": 1,
+  "num_train_cases": 101,
+  "num_test_cases": 44,
+  "thresholds": [
+    0.3,
+    0.5
+  ],
+  "combinations": [
+    {
+      "name": "identity",
+      "gammas": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "screen_bright",
+      "gammas": [
+        null,
+        0.85,
+        0.9,
+        0.95
+      ]
+    },
+    {
+      "name": "screen_dark",
+      "gammas": [
+        1.05,
+        1.1,
+        1.15,
+        1.2
+      ]
+    },
+    {
+      "name": "mixed_ultra_mild",
+      "gammas": [
+        null,
+        0.95,
+        1.05,
+        0.9
+      ]
+    },
+    {
+      "name": "mixed_mild",
+      "gammas": [
+        null,
+        0.9,
+        1.1,
+        0.85
+      ]
+    },
+    {
+      "name": "original",
+      "gammas": [
+        null,
+        0.7,
+        1.5,
+        0.5
+      ]
+    }
+  ]
+}
